@@ -35,6 +35,7 @@ window.onload = async function () {
     safeInit('ThemeBackground', () => window.App.ThemeBackground?.init());
     safeInit('PaletteUI', () => window.App.ModalPalette?.init());
     safeInit('ThemeWallpaper', () => window.App.ThemeWallpaper?.init());
+    safeInit('WallpaperRotation', () => window.App.WallpaperRotation?.init());
     safeInit('ThemeWallpaperUI', () => window.App.ThemeWallpaperUI?.init());
     safeInit('PhraseHistory', () => window.App.ModalPhraseHistory?.init());
 
@@ -74,6 +75,16 @@ window.onload = async function () {
     if (pageContent) {
         pageContent.style.display = 'block';
     }
+
+    // 页面内容初始是 display:none，自动主题第一次取样时文字区域尺寸还是 0；
+    // 显示出来后再补算一次逐块文字颜色。
+    window.setTimeout(() => {
+        try {
+            window.App.AutoTheme?.refreshAdaptive?.();
+        } catch (e) {
+            console.error('自动主题自适应文字初始化失败:', e);
+        }
+    }, 200);
 };
 
 window.addEventListener('unload', () => {

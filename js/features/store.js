@@ -70,7 +70,10 @@ window.App.Store = {
             activePaletteSchemeId: '',
             palette: null,
             paletteMode: 'full',
-            paletteThemeColor: '#8bc34a'
+            paletteThemeColor: '#8bc34a',
+
+            // 各联网金句 API 的相对权重（0 表示停用；缺省时用代码里的默认值）
+            phraseApiWeights: {}
         },
 
         // 座位表：见 modal_seating.js
@@ -83,7 +86,21 @@ window.App.Store = {
         phraseHistory: { version: 1, items: [] },
 
         // 背景壁纸：见 wallpaper.js（内置节气图或上传的压缩图片）
-        themeWallpaper: { version: 1, enabled: false, image: '', dim: 35, name: '' },
+        // rotation 保存文件夹壁纸轮换的开关、间隔与当前序号；图片文件本身在 IndexedDB
+        themeWallpaper: {
+            version: 2,
+            enabled: false,
+            image: '',
+            dim: 35,
+            name: '',
+            rotation: {
+                enabled: false,
+                interval: 300,
+                folder: '',
+                count: 0,
+                index: 0
+            }
+        },
 
         // 广场：见 plaza_core.js
         //   plaza      名单 + 社交关系 + 账号（小文件，频繁写）

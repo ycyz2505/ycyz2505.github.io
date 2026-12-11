@@ -27,6 +27,7 @@ window.App = window.App || {};
         issued: {},             // id → 刚生成的明文密码（只在内存里，用于导出）
         batchOpen: false,
         csvOpen: false,
+        apiOpen: false,
         _inited: false,
         _busy: false,
         _visible: false,
@@ -75,6 +76,7 @@ window.App = window.App || {};
             this.issued = {};
             this.batchOpen = false;
             this.csvOpen = false;
+            this.apiOpen = false;
         },
 
         bind() {
@@ -286,11 +288,13 @@ window.App = window.App || {};
                     '<button type="button" class="plaza-btn small" data-act="import-seating">📄 从座位表导入</button>' +
                     '<button type="button" class="plaza-btn small" data-act="toggle-csv">📄 CSV 导入 / 导出</button>' +
                     '<button type="button" class="plaza-btn small" data-act="toggle-batch">🔑 批量生成密码</button>' +
+                    '<button type="button" class="plaza-btn small" data-act="toggle-api">🎚 金句 API 比例</button>' +
                     '<button type="button" class="plaza-btn small" data-act="change-admin">🔐 改管理员密码</button>' +
                 '</div>' +
 
                 (this.csvOpen ? this.csvPanelHtml() : '') +
                 (this.batchOpen ? this.batchPanelHtml(digitOptions) : '') +
+                (this.apiOpen ? this.apiPanelHtml() : '') +
 
                 '<div class="roster-table">' +
                     '<div class="roster-row head">' +
@@ -305,6 +309,8 @@ window.App = window.App || {};
                     '隐藏生日 <b>' + hidden + '</b> 人' +
                     '<span class="roster-foot-note">（具体内容要点进该同学的个人空间查看）</span>' +
                 '</div>';
+
+            if (this.apiOpen) this.updateApiPercents();
         },
 
         rowHtml(st) {
@@ -386,6 +392,95 @@ window.App = window.App || {};
                 '</div>';
         },
 
+        apiPanelHtml() {
+            var esc = App.Plaza.escape;
+            var phrase = App.GoldenPhrase;
+            var configs = (phrase && phrase.apiConfigs) || [];
+
+            var rows = configs.map(function (api) {
+                var weight = phrase && phrase.getApiWeight ? phrase.getApiWeight(api) : (api.weight || 0);
+                var value = Math.max(0, Math.min(100, Math.round(Number(weight) || 0)));
+
+                return '' +
+                    '<label class="roster-api-row">' +
+                        '<span class="roster-api-name">' + esc(api.name || api.id) + '</span>' +
+                        '<span class="roster-api-url" title="' + esc(api.url) + '">' + esc(api.url) + '</span>' +
+                        '<input type="range" class="roster-api-range" min="0" max="100" step="1" ' +
+                            'value="' + value + '" data-api-weight="' + esc(api.id) + '">' +
+                        '<input type="number" class="plaza-input tight roster-api-number" min="0" max="100" ' +
+                            'step="1" value="' + value + '" data-api-weight="' + esc(api.id) + '">' +
+                        '<span class="roster-api-percent" data-api-percent="' + esc(api.id) + '">--</span>' +
+                    '</label>';
+            }).join('');
+
+            return '' +
+                '<div class="roster-panel roster-api-panel">' +
+                    '<div class="roster-panel-head">金句 API 比例</div>' +
+                    '<div class="plaza-hint">' +
+                        '这里是相对权重，<b>0 表示停用</b>。不用凑满 100，程序会按总和自动折算成概率；' +
+                        '例如 30 / 10 / 10 / 30 / 20 就是 30% / 10% / 10% / 30% / 20%。' +
+                    '</div>' +
+                    '<div class="roster-api-list">' + (rows || '<div class="plaza-hint">没有可配置的 API</div>') + '</div>' +
+                    '<div class="roster-panel-actions">' +
+                        '<span class="roster-api-total" id="rosterApiTotal">--</span>' +
+                        '<button type="button" class="plaza-btn small" data-act="api-reset">恢复默认比例</button>' +
+                        '<button type="button" class="plaza-btn small" data-act="api-close">收起</button>' +
+                    '</div>' +
+                '</div>';
+        },
+
+        setApiWeight(id, value, sourceEl) {
+            if (!id) return;
+
+            var n = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+
+            var store = window.App.Store;
+            if (!store) return;
+
+            var map = store.getSetting('phraseApiWeights');
+            map = (map && typeof map === 'object') ? Object.assign({}, map) : {};
+            map[id] = n;
+            store.setSetting('phraseApiWeights', map);
+
+            // 同步同一行里的滑块 / 数字框 / 百分比，不重绘整个面板，避免丢焦点
+            var panel = this.el.body.querySelector('.roster-api-panel');
+            if (panel) {
+                panel.querySelectorAll('[data-api-weight]').forEach(function (el) {
+                    if (el.dataset.apiWeight !== id) return;
+                    if (Number(el.value) !== n) el.value = n;
+                });
+            }
+
+            this.updateApiPercents();
+        },
+
+        updateApiPercents() {
+            var phrase = App.GoldenPhrase;
+            var configs = (phrase && phrase.apiConfigs) || [];
+            var total = 0;
+
+            configs.forEach(function (api) {
+                total += Math.max(0, Number(phrase.getApiWeight(api)) || 0);
+            });
+
+            configs.forEach(function (api) {
+                var weight = Math.max(0, Number(phrase.getApiWeight(api)) || 0);
+                var el = document.querySelector('[data-api-percent="' + api.id + '"]');
+                if (el) {
+                    el.textContent = total > 0
+                        ? Math.round(weight / total * 100) + '%'
+                        : '0%';
+                }
+            });
+
+            var totalEl = document.getElementById('rosterApiTotal');
+            if (totalEl) {
+                totalEl.textContent = total > 0
+                    ? '当前权重合计 ' + total
+                    : '所有 API 都已停用，会一直使用本地金句';
+            }
+        },
+
         // ------------------------------------------------------
         // 事件
         // ------------------------------------------------------
@@ -427,6 +522,16 @@ window.App = window.App || {};
                 case 'set-same': this.setSamePassword(); break;
                 case 'export-issued': this.exportIssued(); break;
 
+                case 'toggle-api': this.apiOpen = !this.apiOpen; this.renderList(); break;
+                case 'api-close': this.apiOpen = false; this.renderList(); break;
+                case 'api-reset': {
+                    if (!window.App.Store) break;
+                    window.App.Store.setSetting('phraseApiWeights', {});
+                    this.renderList();
+                    App.Plaza.toast('已恢复默认 API 比例');
+                    break;
+                }
+
                 case 'change-admin': this.changeAdminPassword(); break;
 
                 case 'edit-student':
@@ -459,6 +564,11 @@ window.App = window.App || {};
         onChange(e) {
             var el = e.target;
             var row = el.closest('.roster-row');
+
+            if (el.dataset && el.dataset.apiWeight) {
+                this.setApiWeight(el.dataset.apiWeight, el.value, el);
+                return;
+            }
 
             if (!row) {
                 if (el.id === 'rosterDigits') this.digits = Number(el.value) || DEFAULT_DIGITS;
@@ -497,6 +607,12 @@ window.App = window.App || {};
 
         onInput(e) {
             var el = e.target;
+
+            // 滑块实时生效；数字框等到 change 再处理，避免输入过程被夹到边界
+            if (el.dataset && el.dataset.apiWeight) {
+                if (el.type !== 'number') this.setApiWeight(el.dataset.apiWeight, el.value, el);
+                return;
+            }
 
             if (el.id === 'rosterSearchInput') {
                 this.query = el.value;

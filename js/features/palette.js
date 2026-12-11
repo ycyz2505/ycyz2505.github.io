@@ -31,7 +31,9 @@ window.App.Palette = {
     DEFAULT_THEME_COLOR: '#8bc34a',
 
     // 一键切换的预设主题（单色主题，用节气同款公式生成整套颜色）
+    // 「自动」排在最前面：跟随当前壁纸逐块计算最易读的颜色，详见 auto_theme.js
     PRESETS: [
+        { id: 'auto-wallpaper', name: '自动', color: '#8bc34a', auto: true },
         { id: 'fresh-green', name: '清风绿', color: '#8bc34a' },
         { id: 'sky-blue',    name: '天空蓝', color: '#4a90d9' },
         { id: 'sakura-pink', name: '樱花粉', color: '#e57399' },
@@ -41,6 +43,11 @@ window.App.Palette = {
         { id: 'graphite',    name: '石墨灰', color: '#607d8b' },
         { id: 'rose-red',    name: '玫瑰红', color: '#d9534f' }
     ],
+
+    isAutoScheme(scheme) {
+        const item = scheme || this.getActiveScheme();
+        return !!(item && item.mode === 'auto');
+    },
 
     // ---------- 数据 ----------
 
@@ -76,6 +83,7 @@ window.App.Palette = {
 
     getMode() {
         const scheme = this.getActiveScheme();
+        if (scheme && scheme.mode === 'auto') return 'auto';
         return scheme && scheme.mode === 'theme' ? 'theme' : 'full';
     },
 
@@ -164,7 +172,7 @@ window.App.Palette = {
         return {
             id: 'ps_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
             name: String(name || '主题').slice(0, 20),
-            mode: mode === 'theme' ? 'theme' : 'full',
+            mode: mode === 'theme' ? 'theme' : (mode === 'auto' ? 'auto' : 'full'),
             colors: this.normalizeColors(colors),
             themeColor: this.normalizeHex(themeColor) || this.DEFAULT_THEME_COLOR,
             colorsCustomized: !!colorsCustomized,
@@ -244,7 +252,7 @@ window.App.Palette = {
 
     setMode(mode) {
         const scheme = this.ensureScheme();
-        const nextMode = mode === 'theme' ? 'theme' : 'full';
+        const nextMode = mode === 'theme' ? 'theme' : (mode === 'auto' ? 'auto' : 'full');
 
         // 从单色主题切回完整配色时，默认色取当前实际应用的颜色
         if (nextMode === 'full' && !scheme.colorsCustomized) {
@@ -320,7 +328,7 @@ window.App.Palette = {
         if (!scheme) {
             scheme = this.makeScheme(
                 preset.name,
-                'theme',
+                preset.auto ? 'auto' : 'theme',
                 null,
                 preset.color,
                 false,
@@ -330,7 +338,7 @@ window.App.Palette = {
             list.push(scheme);
             this.setSchemes(list);
         } else {
-            scheme.mode = 'theme';
+            scheme.mode = preset.auto ? 'auto' : 'theme';
             scheme.themeColor = preset.color;
             scheme.themeCustomized = false;
             scheme.name = preset.name;
@@ -410,6 +418,20 @@ window.App.Palette = {
 
         const scheme = this.ensureScheme();
         if (!scheme) return false;
+
+        if (scheme.mode === 'auto') {
+            const auto = window.App.AutoTheme;
+            if (auto) {
+                auto.apply();
+                return true;
+            }
+            // 极端情况下（脚本没加载）退回节气配色，至少不会一片空白
+            window.App.ThemeBackground?.updateSeasonal?.();
+            return false;
+        }
+
+        // 从自动主题切到普通主题时，先撤掉壁纸取样产生的临时样式
+        window.App.AutoTheme?.deactivate?.();
 
         if (scheme.mode === 'theme') {
             const theme = window.App.ThemeBackground;
@@ -597,11 +619,13 @@ window.App.ModalPalette = {
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'theme-preset-card' +
+                (preset.auto ? ' theme-preset-card--auto' : '') +
                 (active && active.presetId === preset.id ? ' active' : '');
             card.style.setProperty('--preset-color', preset.color);
+            if (preset.auto) card.title = '跟随当前壁纸自动计算整套配色';
 
             const swatch = document.createElement('span');
-            swatch.className = 'theme-preset-swatch';
+            swatch.className = 'theme-preset-swatch' + (preset.auto ? ' theme-preset-swatch--auto' : '');
 
             const name = document.createElement('span');
             name.className = 'theme-preset-name';
@@ -614,7 +638,7 @@ window.App.ModalPalette = {
                 window.App.Palette.usePreset(preset);
                 this.refreshUI();
                 this.populate();
-                this.status(`已应用预设：${preset.name}`);
+                this.status(preset.auto ? '已启用自动主题：跟随壁纸配色' : `已应用预设：${preset.name}`);
             });
 
             grid.appendChild(card);
@@ -629,9 +653,12 @@ window.App.ModalPalette = {
         list.innerHTML = '';
 
         schemes.forEach(item => {
-            const primary = item.mode === 'theme'
-                ? (window.App.Palette.normalizeHex(item.themeColor) || '#8bc34a')
-                : (window.App.Palette.normalizeHex(item.colors && item.colors.primary) || '#8bc34a');
+            const isAuto = item.mode === 'auto';
+            const primary = isAuto
+                ? '#8bc34a'
+                : (item.mode === 'theme'
+                    ? (window.App.Palette.normalizeHex(item.themeColor) || '#8bc34a')
+                    : (window.App.Palette.normalizeHex(item.colors && item.colors.primary) || '#8bc34a'));
             const bg = item.mode === 'theme'
                 ? '#f5fff5'
                 : (window.App.Palette.normalizeHex(item.colors && item.colors.bgStart) || '#f5fff5');
@@ -641,8 +668,10 @@ window.App.ModalPalette = {
             card.className = 'theme-scheme-card' + (item.id === scheme.id ? ' active' : '');
 
             const swatch = document.createElement('span');
-            swatch.className = 'theme-scheme-swatch';
-            swatch.style.background = `linear-gradient(135deg, ${primary}, ${bg})`;
+            swatch.className = 'theme-scheme-swatch' + (isAuto ? ' theme-scheme-swatch--auto' : '');
+            swatch.style.background = isAuto
+                ? 'conic-gradient(#e57373,#f5a623,#8bc34a,#26a69a,#4a90d9,#7e57c2,#e57373)'
+                : `linear-gradient(135deg, ${primary}, ${bg})`;
 
             const name = document.createElement('span');
             name.className = 'theme-scheme-name';
@@ -650,7 +679,7 @@ window.App.ModalPalette = {
 
             const mode = document.createElement('span');
             mode.className = 'theme-scheme-mode';
-            mode.textContent = item.mode === 'theme' ? '单色' : '完整';
+            mode.textContent = isAuto ? '自动' : (item.mode === 'theme' ? '单色' : '完整');
 
             card.appendChild(swatch);
             card.appendChild(name);
@@ -686,13 +715,24 @@ window.App.ModalPalette = {
         const currentName = document.getElementById('themeCurrentName');
         if (currentName) currentName.textContent = scheme.name;
 
+        const isAuto = mode === 'auto';
+        const modeTabs = document.getElementById('paletteModeTabs');
+        if (modeTabs) modeTabs.hidden = isAuto;
+
         document.querySelectorAll('.palette-mode-tab').forEach(tab => {
-            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.classList.toggle('active', !isAuto && tab.dataset.mode === mode);
         });
 
         document.querySelectorAll('.palette-mode-panel').forEach(panel => {
-            panel.hidden = panel.dataset.modePanel !== mode;
+            panel.hidden = isAuto || panel.dataset.modePanel !== mode;
         });
+
+        const autoPanel = document.getElementById('paletteAutoPanel');
+        if (autoPanel) {
+            autoPanel.hidden = !isAuto;
+            const status = document.getElementById('paletteAutoStatus');
+            if (status && isAuto) status.textContent = window.App.AutoTheme?.describe?.() || '';
+        }
 
         const themeInput = document.getElementById('paletteThemeColor');
         if (themeInput) themeInput.value = window.App.Palette.getThemeColor();

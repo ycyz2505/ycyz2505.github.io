@@ -160,6 +160,9 @@ window.App.ModalSettings = {
             if (this.currentPage === 'roster' && valid !== 'roster') {
                 window.App.ModalRoster?.onHide?.();
             }
+            if (this.currentPage === 'phraseHistory' && valid !== 'phraseHistory') {
+                window.App.ModalPhraseHistory?.onHide?.();
+            }
             if (valid !== 'virtualTime') {
                 window.App.ModalVirtualTime?._setAllModalsPreviewing?.(false);
             }
@@ -205,5 +208,6 @@ window.App.ModalSettings = {
         window.App.ModalVirtualTime?._setAllModalsPreviewing?.(false);
         window.App.ModalPalette?.setPreviewing(false);
         window.App.ModalRoster?.onHide?.();
+        window.App.ModalPhraseHistory?.onHide?.();
     }
 };

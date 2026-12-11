@@ -11,6 +11,8 @@ window.App.GoldenPhrase = {
 
     apiConfigs: [
         {
+            id: 'aa1-shici',
+            name: '诗词名句',
             url: 'https://zj.v.api.aa1.cn/api/wenan-shici/?type=json',
             method: 'GET',
             weight: 15,
@@ -20,6 +22,8 @@ window.App.GoldenPhrase = {
             }
         },
         {
+            id: 'daily-poem',
+            name: '每日一诗',
             url: 'https://api.songzixian.com/api/daily-poem?dataSource=LOCAL_DAILY_POEM',
             method: 'GET',
             weight: 15,
@@ -31,6 +35,8 @@ window.App.GoldenPhrase = {
             }
         },
         {
+            id: 'aa1-weimei',
+            name: '唯美文案',
             url: 'https://zj.v.api.aa1.cn/api/wenan-wm/?type=json',
             method: 'GET',
             weight: 20,
@@ -40,6 +46,8 @@ window.App.GoldenPhrase = {
             }
         },
         {
+            id: 'aa1-mingju',
+            name: '名家名句',
             url: 'https://zj.v.api.aa1.cn/api/wenan-mj/?type=json',
             method: 'GET',
             weight: 30,
@@ -49,6 +57,8 @@ window.App.GoldenPhrase = {
             }
         },
         {
+            id: 'stray-birds',
+            name: '飞鸟集（泰戈尔）',
             url: 'https://api.mu-jie.cc/stray-birds/range?type=json',
             method: 'GET',
             weight: 20,
@@ -63,6 +73,21 @@ window.App.GoldenPhrase = {
             }
         }
     ],
+
+    // 管理员可以在「管理员 → 金句 API 比例」里逐项调整；
+    // 返回的是相对权重，0 表示停用，未设置时用代码里的默认值。
+    getApiWeight(api) {
+        const fallback = Number(api && api.weight) || 0;
+        const map = window.App.Store
+            ? window.App.Store.getSetting('phraseApiWeights')
+            : null;
+
+        if (!map || typeof map !== 'object') return fallback;
+        if (!api || !api.id || !(api.id in map)) return fallback;
+
+        const value = Number(map[api.id]);
+        return Number.isFinite(value) && value >= 0 ? value : fallback;
+    },
 
     // ==================== 生命周期 ====================
 
@@ -226,6 +251,7 @@ window.App.GoldenPhrase = {
                 triedApis.clear();
                 api = this.selectRandomAPI();
             }
+            if (!api) return; // 所有 API 的权重都被管理员设为 0
             triedApis.add(api.url);
 
             try {
@@ -256,28 +282,38 @@ window.App.GoldenPhrase = {
     },
 
     selectUntriedAPI(triedApis) {
-        const candidates = this.apiConfigs.filter(api => !triedApis.has(api.url));
+        const candidates = this.apiConfigs
+            .filter(api => !triedApis.has(api.url))
+            .map(api => ({ api, weight: this.getApiWeight(api) }))
+            .filter(item => item.weight > 0);
+
         if (!candidates.length) return null;
 
-        const total = candidates.reduce((sum, api) => sum + api.weight, 0);
+        const total = candidates.reduce((sum, item) => sum + item.weight, 0);
         let random = Math.random() * total;
 
-        for (const api of candidates) {
-            if (random < api.weight) return api;
-            random -= api.weight;
+        for (const item of candidates) {
+            if (random < item.weight) return item.api;
+            random -= item.weight;
         }
-        return candidates[candidates.length - 1];
+        return candidates[candidates.length - 1].api;
     },
 
     selectRandomAPI() {
-        const total = this.apiConfigs.reduce((sum, api) => sum + api.weight, 0);
+        const candidates = this.apiConfigs
+            .map(api => ({ api, weight: this.getApiWeight(api) }))
+            .filter(item => item.weight > 0);
+
+        if (!candidates.length) return null;
+
+        const total = candidates.reduce((sum, item) => sum + item.weight, 0);
         let random = Math.random() * total;
 
-        for (const api of this.apiConfigs) {
-            if (random < api.weight) return api;
-            random -= api.weight;
+        for (const item of candidates) {
+            if (random < item.weight) return item.api;
+            random -= item.weight;
         }
-        return this.apiConfigs[0];
+        return candidates[candidates.length - 1].api;
     },
 
     async fetchOnce(api, outerSignal) {

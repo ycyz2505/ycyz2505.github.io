@@ -31,6 +31,14 @@ window.App.ThemeBackground = {
             return;
         }
 
+        this.updateSeasonal();
+    },
+
+    // 只应用节气 / 默认配色（不经过调色盘），给「自动」主题在没有壁纸时兜底
+    updateSeasonal() {
+        // 离开自动主题 / 没有壁纸时，把逐块文字颜色和玻璃参数一起撤掉
+        window.App.AutoTheme?.deactivate?.();
+
         // 关闭时：清除内联变量，回退到 CSS 里写死的默认绿色主题
         if (!this.isGradientEnabled()) {
             this.resetTheme();

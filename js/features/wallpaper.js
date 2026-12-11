@@ -9,12 +9,23 @@
 window.App = window.App || {};
 
 window.App.ThemeWallpaper = {
+    // 当前轮换图片的临时 blobURL（只在内存里，不写入设置）
+    _overrideImage: '',
+    _overrideName: '',
+
     DEFAULTS: {
-        version: 1,
+        version: 2,
         enabled: false,
         image: '',
         dim: 35,
-        name: ''
+        name: '',
+        rotation: {
+            enabled: false,
+            interval: 300,
+            folder: '',
+            count: 0,
+            index: 0
+        }
     },
 
     PRESETS: [
@@ -34,14 +45,45 @@ window.App.ThemeWallpaper = {
             ? window.App.Store.get('themeWallpaper')
             : null;
 
-        return Object.assign({}, this.DEFAULTS,
+        const merged = Object.assign({}, this.DEFAULTS,
             data && typeof data === 'object' ? data : {});
+
+        merged.rotation = Object.assign({}, this.DEFAULTS.rotation,
+            data && data.rotation && typeof data.rotation === 'object' ? data.rotation : {});
+
+        return merged;
     },
 
     save(data) {
+        data.version = 2;
         if (window.App.Store) {
             window.App.Store.set('themeWallpaper', data);
         }
+    },
+
+    // 当前真正显示的图片：轮换时是 IndexedDB 里取出的 blobURL，否则是设置里保存的图片
+    getActiveImage() {
+        if (this._overrideImage) return this._overrideImage;
+        const data = this.get();
+        return data.enabled ? data.image : '';
+    },
+
+    getActiveName() {
+        if (this._overrideName) return this._overrideName;
+        return this.get().name;
+    },
+
+    // 轮换模块调用：只改内存里的临时图片，不把 blobURL 写进设置
+    setRotationImage(url, name) {
+        this._overrideImage = String(url || '');
+        this._overrideName = String(name || '');
+        this.apply();
+    },
+
+    clearRotationImage() {
+        this._overrideImage = '';
+        this._overrideName = '';
+        this.apply();
     },
 
     init() {
@@ -52,8 +94,9 @@ window.App.ThemeWallpaper = {
         if (!document.body) return;
 
         const data = this.get();
+        const image = this.getActiveImage();
         const style = document.body.style;
-        const active = !!(data.enabled && data.image);
+        const active = !!(data.enabled && image);
 
         // 有壁纸时给所有半透明面板开启毛玻璃，避免 UI 把壁纸盖死
         document.body.classList.toggle('wallpaper-on', active);
@@ -63,21 +106,26 @@ window.App.ThemeWallpaper = {
 
             style.backgroundImage =
                 `linear-gradient(rgba(255,255,255,${dim}), rgba(255,255,255,${dim})), ` +
-                `url("${data.image}")`;
+                `url("${image}")`;
             style.backgroundSize = 'cover';
             style.backgroundPosition = 'center';
             style.backgroundAttachment = 'scroll';
             style.backgroundRepeat = 'no-repeat';
-            return;
+        } else {
+            [
+                'background-image',
+                'background-size',
+                'background-position',
+                'background-attachment',
+                'background-repeat'
+            ].forEach(name => style.removeProperty(name));
         }
 
-        [
-            'background-image',
-            'background-size',
-            'background-position',
-            'background-attachment',
-            'background-repeat'
-        ].forEach(name => style.removeProperty(name));
+        // 壁纸开关 / 轮换开关发生任何变化时，同步轮换计时器
+        window.App.WallpaperRotation?.sync?.();
+
+        // 「自动」主题需要重新取样
+        window.App.AutoTheme?.onWallpaperChange?.();
     },
 
     setEnabled(on) {
@@ -101,6 +149,13 @@ window.App.ThemeWallpaper = {
         data.image = String(image || '');
         data.name = String(name || '');
         data.enabled = !!data.image;
+
+        // 手动选了静态壁纸，就关掉文件夹轮换，否则下一轮会把它顶掉
+        if (data.rotation) data.rotation.enabled = false;
+
+        this._overrideImage = '';
+        this._overrideName = '';
+
         this.save(data);
         this.apply();
         return data;
@@ -111,6 +166,11 @@ window.App.ThemeWallpaper = {
         data.enabled = false;
         data.image = '';
         data.name = '';
+        if (data.rotation) data.rotation.enabled = false;
+
+        this._overrideImage = '';
+        this._overrideName = '';
+
         this.save(data);
         this.apply();
         return data;
@@ -267,9 +327,11 @@ window.App.ThemeWallpaperUI = {
         if (preview) {
             preview.innerHTML = '';
 
-            if (data.image) {
+            const activeImage = window.App.ThemeWallpaper.getActiveImage();
+
+            if (activeImage) {
                 const img = document.createElement('img');
-                img.src = data.image;
+                img.src = activeImage;
                 img.alt = '背景壁纸预览';
                 preview.appendChild(img);
             } else {
@@ -280,6 +342,8 @@ window.App.ThemeWallpaperUI = {
         document.querySelectorAll('.wallpaper-preset').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.path === data.image);
         });
+
+        window.App.WallpaperRotation?.refreshUI?.();
     },
 
     syncDim() {

@@ -1029,6 +1029,38 @@ window.App = window.App || {};
             if (me) this.warmSecrets();
         },
 
+        // 只验证管理员密码，不进入名单管理、不装载私钥。
+        // 金句历史「联网金句入库」这类一次性操作使用，避免顺手把管理员页面解锁。
+        async verifyAdminPassword(input) {
+            var a = this.data().admin;
+            if (!a) return { ok: false, reason: 'noadmin' };
+            if (this.isLocked('__admin__')) return { ok: false, reason: 'locked' };
+
+            var pwd = String(input == null ? '' : input).trim();
+            if (!pwd) return { ok: false, reason: 'empty' };
+
+            var cred;
+            try {
+                cred = await App.PlazaCrypto.verifyInput(pwd, {
+                    pwdSalt: a.pwdSalt,
+                    pwdIters: a.pwdIters,
+                    verifyKey: a.verifyKey,
+                    pwdLen: a.pwdLen
+                });
+            } catch (e) {
+                console.error('[Plaza] 管理员密码校验失败:', e);
+                return { ok: false, reason: 'error' };
+            }
+
+            if (!cred) {
+                this._noteFail('__admin__');
+                return { ok: false, reason: 'bad', locked: this.isLocked('__admin__') };
+            }
+
+            this._clearFail('__admin__');
+            return { ok: true };
+        },
+
         // 发一份新密码。如果这位同学藏着生日，会顺手用新密码重新包一份 own，
         // 这样他拿到新密码后还能看到自己的生日（管理员那边本来就能看）
         async issuePassword(st, digits) {
