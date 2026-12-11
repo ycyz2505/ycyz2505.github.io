@@ -31,7 +31,8 @@ window.App.ModalPhrase = {
         allPhrases.forEach(phrase => {
             const item = document.createElement('div');
             item.className = 'phrase-item';
-            item.innerHTML = String(phrase).replace(/\n/g, '<br>');
+            // 联网金句入库后可能带尖括号，统一转义，避免被当成 HTML
+            item.innerHTML = window.App.Utils.escapeHtml(phrase).replace(/\n/g, '<br>');
 
             item.addEventListener('click', () => {
                 item.classList.add('phrase-click-effect');
