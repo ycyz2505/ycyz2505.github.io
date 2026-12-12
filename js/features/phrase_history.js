@@ -1,20 +1,20 @@
 // ============================================================
 // js/features/phrase_history.js
-// 金句轮播历史：记录近 24 小时内所有展示到金句区的句子。
+// 金句轮播历史：记录近 48 小时内所有展示到金句区的句子。
 //
 // 数据存在 Store 的 phraseHistory 数据集（data/phraseHistory.json），
 // 与 settings.json 分开，避免每次轮播都重写设置文件。
 //
 // 设置页采用分批渲染：一次只往 DOM 里放 60 条，滚到底再加载下一批，
-// 24 小时最多 6000 条也不会把页面卡死。
+// 48 小时最多 12000 条也不会把页面卡死。
 // ============================================================
 
 window.App = window.App || {};
 
 window.App.PhraseHistory = {
-    WINDOW_MS: 24 * 60 * 60 * 1000,
-    // 默认 15 秒轮播时，24 小时约 5760 条；上限给足，避免文件无限增长
-    MAX_ITEMS: 6000,
+    WINDOW_MS: 48 * 60 * 60 * 1000,
+    // 默认 15 秒轮播时，48 小时约 11520 条；上限给足，避免文件无限增长
+    MAX_ITEMS: 12000,
 
     SOURCE_LABELS: {
         api: '联网',
@@ -177,16 +177,10 @@ window.App.ModalPhraseHistory = {
         if (!items.length) {
             const empty = document.createElement('div');
             empty.className = 'phrase-history-empty';
-            empty.textContent = '近 24 小时还没有轮播记录';
+            empty.textContent = '近 48 小时还没有轮播记录';
             container.appendChild(empty);
             return;
         }
-
-        const head = document.createElement('div');
-        head.className = 'phrase-history-head';
-        head.innerHTML = '近 24 小时共 <b>' + items.length + '</b> 条 · ' +
-            '<span class="phrase-history-head-hint">点击任意一条可立即显示；联网金句可以验证管理员密码后加入本地库。</span>';
-        container.appendChild(head);
 
         const footer = document.createElement('div');
         footer.className = 'phrase-history-more';

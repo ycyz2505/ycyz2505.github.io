@@ -82,7 +82,7 @@ window.App.Store = {
         // 倒计日：见 exam_countdown.js（第一项固定为高考，不可删除）
         countdowns: { version: 2, items: [], activeId: '' },
 
-        // 金句轮播历史：见 phrase_history.js（只保留近 24 小时）
+        // 金句轮播历史：见 phrase_history.js（只保留近 48 小时）
         phraseHistory: { version: 1, items: [] },
 
         // 背景壁纸：见 wallpaper.js（内置节气图或上传的压缩图片）
