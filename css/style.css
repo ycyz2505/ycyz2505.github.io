@@ -983,36 +983,7 @@ body.wallpaper-on .music-settings-panel{
 body.wallpaper-on .settings-content{
     box-shadow:0 24px 80px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.72);
 }
-/* 纯文字区域：不加矩形卡片，用无边界渐隐底 + 白色文字光晕 */
-body.wallpaper-on .countdown-zone,
-body.wallpaper-on .timeline-container,
-body.wallpaper-on #goldenPhrase{
-    isolation:isolate;
-}
-body.wallpaper-on .countdown-zone::before,
-body.wallpaper-on .timeline-container::before,
-body.wallpaper-on #goldenPhrase::before{
-    content:'';
-    position:absolute;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(ellipse at center,rgba(255,255,255,.68) 0%,rgba(255,255,255,.46) 38%,rgba(255,255,255,.14) 66%,rgba(255,255,255,0) 84%);
-    pointer-events:none;
-    z-index:-1;
-}
-body.wallpaper-on .countdown-zone::before{
-    width:min(1120px,94%);
-    height:calc(100% + 40px);
-}
-body.wallpaper-on .timeline-container::before{
-    width:calc(100% + 120px);
-    height:calc(100% + 90px);
-}
-body.wallpaper-on #goldenPhrase::before{
-    width:calc(100% + 80px);
-    height:calc(100% + 36px);
-}
+/* 纯文字区域：不加矩形卡片，也不再铺白色渐隐底；可读性交给文字光晕 */
 body.wallpaper-on .countdown-zone .small-title,
 body.wallpaper-on .countdown-zone .big-title,
 body.wallpaper-on .timeline-container,
@@ -1090,15 +1061,6 @@ body.auto-theme .solar-term-marker>div:nth-child(2){
     -webkit-text-stroke:.4px var(--auto-stroke,rgba(255,255,255,.85));
     paint-order:stroke fill;
     text-shadow:0 1px 2px var(--auto-halo,rgba(255,255,255,.9)),0 0 12px var(--auto-glow,rgba(255,255,255,.5))!important;
-}
-body.auto-theme .countdown-zone::before,
-body.auto-theme .timeline-container::before,
-body.auto-theme #goldenPhrase::before{
-    background:radial-gradient(ellipse at center,
-        var(--auto-glow-strong,rgba(255,255,255,.66)) 0%,
-        var(--auto-glow-mid,rgba(255,255,255,.36)) 38%,
-        var(--auto-glow,rgba(255,255,255,.14)) 66%,
-        rgba(255,255,255,0) 84%);
 }
 
 /* ============================================================
