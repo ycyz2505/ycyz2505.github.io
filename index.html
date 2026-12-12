@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/plaza.css">
+    <link rel="stylesheet" href="css/pain_wall.css">
 </head>
 <body>
     <div id="serviceBanner">
@@ -123,6 +124,10 @@
                         <button type="button" class="settings-tab" data-page="roster">
                             <span class="settings-tab-icon">👥</span>
                             <span class="settings-tab-text">管理员</span>
+                        </button>
+                        <button type="button" class="settings-tab" data-page="more">
+                            <span class="settings-tab-icon">🧩</span>
+                            <span class="settings-tab-text">更多功能</span>
                         </button>
                     </nav>
 
@@ -439,6 +444,29 @@
                         <section class="settings-page" data-page="roster">
                             <div class="roster-body" id="rosterBody"></div>
                         </section>
+
+                        <!-- 8. 更多功能 -->
+                        <section class="settings-page" data-page="more">
+                            <div class="settings-body more-page">
+                                <div class="theme-page-header">
+                                    <h4 class="theme-page-title">更多功能</h4>
+                                    <p class="theme-page-desc">后续的小功能会收在这里，不挤占主页面的操作栏。</p>
+                                </div>
+
+                                <button type="button" class="settings-entry" id="painWallEntry">
+                                    <span class="settings-entry-icon">🖍</span>
+                                    <span class="settings-entry-info">
+                                        <span class="settings-entry-title">痛墙</span>
+                                        <span class="settings-entry-desc">全班共同手绘的匿名涂鸦墙，便签也只能手写</span>
+                                    </span>
+                                    <span class="settings-entry-arrow">›</span>
+                                </button>
+
+                                <p class="more-page-note">
+                                    痛墙的数据保存在本地服务的 <b>data/painWall.json</b>，不上传网络。
+                                </p>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -473,7 +501,8 @@
                     3. 金句历史改为分批渐进加载并延长到 48 小时，记录很多时也不会卡死；
                     4. 管理员设置新增「金句 API 比例」，可逐项调整各联网金句来源的权重；
                     5. 金句历史里的联网金句可验证管理员密码后一键加入本地金句库；
-                    6. 移除背景壁纸的白色遮罩，以及倒计时、时间轴、金句后面的白色渐隐底，可读性交给自动主题和文字光晕。
+                    6. 移除背景壁纸的白色遮罩，以及倒计时、时间轴、金句后面的白色渐隐底，可读性交给自动主题和文字光晕；
+                    7. 设置 → 更多功能新增「痛墙」：全匿名班级涂鸦墙，支持多种画笔、手写便签和自定义笔刷文件。
 
                     2026.11.12
                     1. 设置里的「调色盘」更名为「主题设置」，新增背景壁纸：内置 9 张节气图，也可上传本地图片（自动压缩），支持白色遮罩调节；
@@ -1286,6 +1315,101 @@
             </div>
         </div>
 
+        <!-- 痛墙（班级涂鸦墙） -->
+        <div class="settings-modal pain-wall-modal" id="painWallModal">
+            <div class="settings-content">
+                <div class="settings-header pain-wall-header">
+                    <div class="pain-wall-heading">
+                        <h3>痛墙</h3>
+                        <span class="pain-wall-subtitle">班级涂鸦墙 · 完全匿名 · 全靠手写</span>
+                    </div>
+                    <div class="settings-header-actions pain-wall-header-actions">
+                        <span class="pain-wall-save" id="painWallSaveStatus">已保存</span>
+                        <button type="button" class="palette-btn pain-wall-admin-btn" id="painWallAdminBtn">管理</button>
+                        <span class="close-btn" id="closePainWall">&times;</span>
+                    </div>
+                </div>
+
+                <div class="pain-wall-body">
+                    <div class="pain-wall-stage" id="painWallStage">
+                        <div class="pain-wall-surface" id="painWallSurface">
+                            <canvas id="painWallCanvas" aria-label="痛墙画布"></canvas>
+                            <canvas id="painWallLive" aria-label="痛墙绘制层"></canvas>
+                        </div>
+
+                        <div class="pain-wall-empty" id="painWallEmpty">这面墙还是空的，拿起画笔随便画点什么吧</div>
+
+                        <div class="pain-wall-note-bar" id="painWallNoteBar" hidden>
+                            <span>正在便签上书写</span>
+                            <button type="button" id="painWallNoteDone">完成</button>
+                        </div>
+
+                        <div class="pain-wall-panel pain-wall-brush-panel" id="painWallBrushPanel" hidden>
+                            <div class="pain-wall-panel-head">
+                                <span>笔刷</span>
+                                <span class="pain-wall-panel-actions">
+                                    <button type="button" class="palette-btn" id="painWallBrushImport">导入笔刷</button>
+                                    <button type="button" class="pain-wall-panel-close" id="painWallBrushClose">&times;</button>
+                                </span>
+                            </div>
+                            <p class="pain-wall-panel-hint">
+                                支持 <b>.json</b>（笔刷参数）、<b>.png / .webp</b>（笔尖图案）、<b>.svg</b>（矢量笔尖）。
+                                图片会作为印章笔尖使用。
+                            </p>
+                            <div class="pain-wall-brush-grid" id="painWallBrushGrid"></div>
+                            <button type="button" class="pain-wall-sample-link" id="painWallSampleBrush">下载 JSON 示例</button>
+                            <input type="file" id="painWallBrushFile"
+                                   accept=".json,.png,.webp,.svg,application/json,image/png,image/webp,image/svg+xml"
+                                   multiple hidden>
+                        </div>
+
+                        <div class="pain-wall-panel pain-wall-admin-panel" id="painWallAdminPanel" hidden>
+                            <div class="pain-wall-panel-head">
+                                <span>管理</span>
+                                <span class="pain-wall-panel-actions">
+                                    <button type="button" class="pain-wall-panel-close" id="painWallAdminClose">&times;</button>
+                                </span>
+                            </div>
+
+                            <div id="painWallAdminGate">
+                                <p class="pain-wall-panel-hint">清空墙面、导出 PNG 需要验证管理员密码。</p>
+                                <div class="pain-wall-admin-row">
+                                    <input type="password" id="painWallAdminPwd" class="phrase-add-input"
+                                           placeholder="管理员密码" autocomplete="current-password">
+                                    <button type="button" class="palette-btn primary" id="painWallAdminUnlock">验证</button>
+                                </div>
+                                <div class="pain-wall-admin-note" id="painWallAdminNote"></div>
+                            </div>
+
+                            <div class="pain-wall-admin-actions" id="painWallAdminActions" hidden>
+                                <button type="button" class="palette-btn" id="painWallExport">导出当前墙面 PNG</button>
+                                <button type="button" class="palette-btn danger" id="painWallClear">清空整面墙</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pain-wall-toolbar" id="painWallToolbar" role="toolbar" aria-label="痛墙工具">
+                        <div class="pain-wall-tool-group">
+                            <button type="button" class="pain-wall-tool active" data-tool="brush" title="画笔">✏️</button>
+                            <button type="button" class="pain-wall-tool" data-tool="eraser" title="橡皮">🧽</button>
+                            <button type="button" class="pain-wall-tool" data-tool="note" title="手写便签">📝</button>
+                        </div>
+
+                        <button type="button" class="pain-wall-brush-name" id="painWallBrushBtn" title="选择笔刷">圆珠笔</button>
+
+                        <div class="pain-wall-colors" id="painWallColors" aria-label="颜色"></div>
+
+                        <label class="pain-wall-size">
+                            <span>粗细</span>
+                            <input type="range" id="painWallSize" min="0.5" max="2.5" step="0.1" value="1">
+                        </label>
+
+                        <button type="button" class="pain-wall-tool-text" id="painWallUndo" title="撤销本次操作">↶ 撤销</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script src="js/data/solarterms.js"></script>
@@ -1336,6 +1460,7 @@
     <script src="js/features/modal_roster.js"></script>
     <script src="js/features/modal_plaza.js"></script>
     <script src="js/features/modal_space.js"></script>
+    <script src="js/features/pain_wall.js"></script>
 
     <script>
         (function () {

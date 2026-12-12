@@ -61,6 +61,7 @@ window.onload = async function () {
     safeInit('ModalRoster', () => window.App.ModalRoster?.init());
     safeInit('ModalPlaza', () => window.App.ModalPlaza?.init());
     safeInit('ModalSpace', () => window.App.ModalSpace?.init());
+    safeInit('PainWall', () => window.App.PainWall?.init());
 
     const loadingOverlay =
         document.getElementById('loadingOverlay');

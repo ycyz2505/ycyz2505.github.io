@@ -85,6 +85,9 @@ window.App.Store = {
         // 金句轮播历史：见 phrase_history.js（只保留近 48 小时）
         phraseHistory: { version: 1, items: [] },
 
+        // 痛墙：见 pain_wall.js（班级匿名涂鸦墙，追加式 action）
+        painWall: { version: 1, revision: 0, epoch: 0, actions: [], updatedAt: 0 },
+
         // 背景壁纸：见 wallpaper.js（内置节气图或上传的压缩图片）
         // rotation 保存文件夹壁纸轮换的开关、间隔与当前序号；图片文件本身在 IndexedDB
         themeWallpaper: {

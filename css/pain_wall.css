@@ -1,0 +1,306 @@
+/* ============================================================
+   css/pain_wall.css
+   痛墙：班级涂鸦墙
+   ============================================================ */
+
+.pain-wall-modal .settings-content{
+    width:min(1520px,96%);
+    height:min(980px,94%);
+    padding:14px 18px 16px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.pain-wall-header{
+    margin-bottom:10px;
+    padding-bottom:8px;
+    flex:0 0 auto;
+}
+.pain-wall-heading{display:flex;align-items:baseline;gap:12px;min-width:0}
+.pain-wall-heading h3{margin:0;font-size:26px;font-family:STZhongsong,serif;color:var(--theme-dark)}
+.pain-wall-subtitle{font-size:12.5px;color:var(--theme-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pain-wall-header-actions{align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.pain-wall-save{font-size:12px;color:var(--theme-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pain-wall-save.saving{color:var(--theme-primary-active)}
+.pain-wall-save.offline{color:#d98032}
+.pain-wall-admin-btn{height:32px;padding:0 13px;font-size:13px}
+
+.pain-wall-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.pain-wall-stage{
+    position:relative;
+    flex:1;
+    min-height:0;
+    padding:10px;
+    border-radius:14px;
+    background:
+        linear-gradient(135deg,rgba(255,255,255,.08),rgba(0,0,0,.18)),
+        #3b2718;
+    border:1px solid rgba(0,0,0,.35);
+    box-shadow:inset 0 0 0 4px rgba(112,73,42,.65),inset 0 2px 14px rgba(0,0,0,.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+}
+.pain-wall-surface{
+    position:relative;
+    flex:0 0 auto;
+    border-radius:8px;
+    overflow:hidden;
+    background-image:
+        radial-gradient(circle at 20% 30%,rgba(255,255,255,.10) 0 1px,transparent 1.6px),
+        radial-gradient(circle at 68% 62%,rgba(0,0,0,.075) 0 1px,transparent 1.7px),
+        radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),
+        radial-gradient(ellipse at 78% 86%,rgba(0,0,0,.15),rgba(0,0,0,0) 62%),
+        repeating-linear-gradient(32deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,.025) 2px 4px),
+        linear-gradient(135deg,#c08f5e 0%,#a97445 44%,#8c5a31 100%);
+    background-size:9px 9px,13px 13px,auto,auto,auto,auto;
+    box-shadow:
+        0 0 0 6px #6f472b,
+        0 0 0 7px rgba(255,255,255,.12),
+        0 20px 50px rgba(0,0,0,.45);
+    touch-action:none;
+}
+.pain-wall-surface canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+}
+#painWallLive{touch-action:none;cursor:crosshair}
+.pain-wall-stage[data-tool="eraser"] #painWallLive{cursor:cell}
+.pain-wall-stage[data-tool="note"] #painWallLive{cursor:copy}
+.pain-wall-stage[data-tool="brush"] #painWallLive{cursor:crosshair}
+
+.pain-wall-empty{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    z-index:5;
+    padding:14px 22px;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    color:#6b4a2c;
+    font-size:14px;
+    font-family:STZhongsong,serif;
+    letter-spacing:.5px;
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+    pointer-events:none;
+    white-space:nowrap;
+}
+.pain-wall-note-bar{
+    position:absolute;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:12;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:7px 9px 7px 14px;
+    border-radius:999px;
+    background:rgba(255,255,255,.92);
+    color:#4b3520;
+    font-size:13px;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+    border:1px solid rgba(0,0,0,.08);
+}
+.pain-wall-note-bar button{
+    height:28px;
+    padding:0 14px;
+    border:none;
+    border-radius:999px;
+    background:#8c5a31;
+    color:#fff;
+    font-family:inherit;
+    font-size:12.5px;
+    cursor:pointer;
+}
+.pain-wall-note-bar button:hover{background:#6f472b}
+
+.pain-wall-toolbar{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    flex-wrap:wrap;
+    padding:8px 12px;
+    border:1px solid var(--theme-border);
+    border-radius:13px;
+    background:var(--theme-surface-solid);
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.pain-wall-tool-group{display:flex;align-items:center;gap:4px;padding-right:9px;border-right:1px solid var(--theme-border)}
+.pain-wall-tool{
+    width:38px;
+    height:38px;
+    padding:0;
+    border:1px solid transparent;
+    border-radius:9px;
+    background:transparent;
+    color:var(--theme-text);
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,transform .15s;
+}
+.pain-wall-tool:hover{background:var(--theme-surface-hover);border-color:var(--theme-border)}
+.pain-wall-tool.active{background:rgba(var(--theme-primary-rgb),.15);border-color:var(--theme-primary);color:var(--theme-primary-active)}
+.pain-wall-tool-text{
+    height:34px;
+    padding:0 12px;
+    border:1px solid var(--theme-border);
+    border-radius:8px;
+    background:var(--theme-surface-soft);
+    color:var(--theme-text);
+    font-family:inherit;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+}
+.pain-wall-tool-text:hover{background:var(--theme-surface-hover);border-color:var(--theme-primary)}
+.pain-wall-tool-text:disabled{opacity:.5;cursor:not-allowed}
+.pain-wall-toolbar #painWallUndo{margin-left:auto}
+.pain-wall-brush-name{
+    height:34px;
+    min-width:98px;
+    max-width:150px;
+    padding:0 12px;
+    border:1px solid var(--theme-border);
+    border-radius:8px;
+    background:var(--theme-surface-soft);
+    color:var(--theme-dark);
+    font-family:STZhongsong,serif;
+    font-size:13.5px;
+    cursor:pointer;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.pain-wall-brush-name:hover{border-color:var(--theme-primary);background:var(--theme-surface-hover)}
+
+.pain-wall-colors{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pain-wall-color{
+    width:22px;
+    height:22px;
+    padding:0;
+    border-radius:50%;
+    border:2px solid rgba(0,0,0,.16);
+    background:var(--swatch);
+    cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+    transition:transform .12s,box-shadow .12s;
+}
+.pain-wall-color:hover{transform:scale(1.12)}
+.pain-wall-color.active{box-shadow:0 0 0 3px rgba(var(--theme-primary-rgb),.45),inset 0 0 0 2px #fff;transform:scale(1.08)}
+.pain-wall-size{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--theme-muted);white-space:nowrap}
+.pain-wall-size input{width:86px;accent-color:var(--theme-primary)}
+
+.pain-wall-panel{
+    position:absolute;
+    top:16px;
+    right:16px;
+    z-index:20;
+    width:min(430px,calc(100% - 32px));
+    max-height:calc(100% - 32px);
+    overflow-y:auto;
+    padding:14px 16px 16px;
+    border:1px solid var(--theme-border);
+    border-radius:13px;
+    background:var(--theme-surface-solid);
+    box-shadow:0 20px 55px rgba(0,0,0,.32);
+    color:var(--theme-text);
+    scrollbar-width:thin;
+    scrollbar-color:var(--theme-border) transparent;
+}
+.pain-wall-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.pain-wall-panel-head>span:first-child{font-family:STZhongsong,serif;font-size:17px;font-weight:700;color:var(--theme-dark)}
+.pain-wall-panel-actions{display:flex;align-items:center;gap:8px}
+.pain-wall-panel-actions .palette-btn{height:30px;padding:0 11px;font-size:12.5px}
+.pain-wall-panel-close{
+    width:30px;height:30px;padding:0;border:1px solid var(--theme-border);border-radius:8px;
+    background:var(--theme-surface-soft);color:var(--theme-muted);font-size:19px;line-height:1;cursor:pointer;
+}
+.pain-wall-panel-close:hover{color:var(--theme-dark);border-color:var(--theme-primary)}
+.pain-wall-panel-hint{margin:0 0 11px;font-size:12.5px;line-height:1.7;color:var(--theme-muted)}
+.pain-wall-panel-hint b{color:var(--theme-dark)}
+
+.pain-wall-brush-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pain-wall-brush-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+    padding:8px 9px;
+    border:1px solid var(--theme-border);
+    border-radius:9px;
+    background:var(--theme-surface-soft);
+    cursor:pointer;
+    transition:border-color .15s,background .15s,transform .15s;
+}
+.pain-wall-brush-card:hover{border-color:var(--theme-primary);background:var(--theme-surface-hover);transform:translateY(-1px)}
+.pain-wall-brush-card.active{border-color:var(--theme-primary);background:rgba(var(--theme-primary-rgb),.12);box-shadow:0 0 0 2px rgba(var(--theme-primary-rgb),.14)}
+.pain-wall-brush-preview{width:76px;height:30px;border-radius:6px;background:rgba(128,128,128,.07);flex:0 0 auto;display:block}
+.pain-wall-brush-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pain-wall-brush-card-name{font-size:13px;color:var(--theme-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pain-wall-brush-card-tag{font-size:10.5px;color:var(--theme-muted)}
+.pain-wall-brush-del{
+    position:absolute;right:4px;top:4px;width:20px;height:20px;padding:0;
+    border:none;border-radius:50%;background:transparent;color:var(--theme-muted);
+    font-size:15px;line-height:1;cursor:pointer;
+}
+.pain-wall-brush-del:hover{background:rgba(229,72,77,.12);color:#e5484d}
+.pain-wall-sample-link{
+    margin-top:12px;padding:0;border:none;background:transparent;
+    color:var(--theme-primary-active);font-family:inherit;font-size:12.5px;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.pain-wall-sample-link:hover{color:var(--theme-primary)}
+
+.pain-wall-admin-row{display:flex;align-items:center;gap:8px}
+.pain-wall-admin-row .phrase-add-input{flex:1;min-width:0}
+.pain-wall-admin-row .palette-btn{height:38px;padding:0 14px;flex:0 0 auto}
+.pain-wall-admin-note{min-height:20px;margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--theme-muted)}
+.pain-wall-admin-note.error{color:#d14343}
+.pain-wall-admin-actions{display:flex;flex-direction:column;gap:9px}
+.pain-wall-admin-actions .palette-btn{height:38px;display:flex;align-items:center;justify-content:center}
+.pain-wall-admin-actions .palette-btn.danger{color:#e5484d;border-color:rgba(229,72,77,.4)}
+.pain-wall-admin-actions .palette-btn.danger:hover{background:rgba(229,72,77,.10);color:#e5484d}
+
+.pain-wall-toast{
+    position:absolute;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%) translateY(8px);
+    z-index:40;
+    padding:8px 16px;
+    border-radius:999px;
+    background:rgba(24,26,30,.88);
+    color:#fff;
+    font-size:13px;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .18s,transform .18s,visibility .18s;
+    pointer-events:none;
+    white-space:nowrap;
+}
+.pain-wall-toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+
+/* 设置里的「更多功能」 */
+.more-page{gap:14px}
+.more-page .settings-entry{max-width:720px}
+.more-page-note{margin:0;font-size:12.5px;line-height:1.7;color:var(--theme-muted)}
+.more-page-note b{color:var(--theme-dark);font-weight:600}
+
+@media(max-width:900px){
+    .pain-wall-modal .settings-content{width:calc(100% - 12px);height:calc(100% - 12px);padding:10px}
+    .pain-wall-heading h3{font-size:21px}
+    .pain-wall-subtitle{display:none}
+    .pain-wall-toolbar{gap:7px;padding:7px 9px}
+    .pain-wall-size input{width:64px}
+    .pain-wall-brush-grid{grid-template-columns:1fr}
+}
