@@ -1038,7 +1038,7 @@ body.wallpaper-on.auto-theme{
     --theme-surface-solid: rgba(var(--auto-glass-rgb,255,255,255),var(--auto-glass-solid-alpha,.84));
     --theme-surface-soft:  rgba(var(--auto-glass-rgb,255,255,255),var(--auto-glass-soft-alpha,.64));
     --theme-surface-hover: rgba(var(--theme-primary-rgb),.22);
-    --theme-border:        var(--auto-border,var(--theme-border));
+    --theme-border:        var(--auto-border,#dddddd);
 }
 
 /* 直接压在壁纸上的文字：逐块选出来的深/浅色 + 反色光晕 */
@@ -1197,4 +1197,113 @@ body.auto-theme .solar-term-marker>div:nth-child(2){
     .roster-api-range{grid-area:range}
     .roster-api-number{grid-area:number}
     .roster-api-percent{grid-area:percent}
+}
+
+/* ============================================================
+   自动主题：深色界面（壁纸偏暗时启用）
+   参考 Celestial-Launcher 的做法：同一色相染到所有表面，
+   再按层级叠不同透明度；深色壁纸配深色卡片 + 浅色文字。
+   ============================================================ */
+body.auto-theme{color:var(--theme-text)}
+body.auto-theme--dark{color-scheme:dark}
+
+body.wallpaper-on.auto-theme--dark .navbar,
+body.wallpaper-on.auto-theme--dark #currentDateTime,
+body.wallpaper-on.auto-theme--dark .schedule-container,
+body.wallpaper-on.auto-theme--dark .solar-card,
+body.wallpaper-on.auto-theme--dark .right-image-container,
+body.wallpaper-on.auto-theme--dark .preview-slider-zone,
+body.wallpaper-on.auto-theme--dark .settings-content,
+body.wallpaper-on.auto-theme--dark .modal-timer-panel,
+body.wallpaper-on.auto-theme--dark .music-settings-panel{
+    background-image:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.010));
+}
+body.wallpaper-on.auto-theme--dark .settings-content{
+    box-shadow:0 24px 80px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.16);
+}
+body.auto-theme--dark .settings-modal:not(.previewing){background:rgba(0,0,0,.44)}
+
+body.auto-theme--dark .slider{background-color:rgba(255,255,255,.22)}
+body.auto-theme--dark #apiProbability,
+body.auto-theme--dark #intervalSlider,
+body.auto-theme--dark #fontSizeSlider,
+body.auto-theme--dark #lostAndFoundFontSizeSlider{background:rgba(255,255,255,.18)}
+body.auto-theme--dark #apiProbabilityValue,
+body.auto-theme--dark #intervalValue,
+body.auto-theme--dark #fontSizeValue{
+    border-color:var(--theme-border);
+    background:var(--theme-surface-soft);
+    color:var(--theme-text);
+}
+body.auto-theme--dark .calculator-screen{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 6px rgba(0,0,0,.25);
+}
+body.auto-theme--dark .solar-card small{color:var(--theme-muted)!important}
+body.auto-theme--dark .plaza-card-cover.is-plain,
+body.auto-theme--dark .space-thumb.is-plain{background:var(--theme-surface-soft)}
+body.auto-theme--dark .plaza-badge-mutual{
+    background:var(--theme-surface-solid);
+    border-color:var(--theme-primary);
+    color:var(--theme-accent-text);
+}
+body.auto-theme--dark .plaza-readonly,
+body.auto-theme--dark .plaza-login-note{
+    background:rgba(255,190,70,.12);
+    border-color:rgba(255,190,70,.28);
+    color:#ecd49b;
+}
+body.auto-theme--dark .seat-slot{background:rgba(255,255,255,.03)}
+body.auto-theme--dark .seat-label.is-empty{color:var(--theme-muted)}
+body.auto-theme--dark .theme-preset-swatch{
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.14),0 2px 6px rgba(0,0,0,.35);
+}
+body.auto-theme--dark .text-content{color:var(--theme-text)}
+
+/* `--theme-primary-active` 同时被用作按钮底色和文字强调色。
+   深色界面里按钮仍用深主色 + 白字，文字强调改用更亮的 accent。 */
+body.auto-theme--dark .settings-tab.active,
+body.auto-theme--dark .theme-preset-card.active,
+body.auto-theme--dark .theme-scheme-card.active,
+body.auto-theme--dark .theme-scheme-mode,
+body.auto-theme--dark .palette-auto-status,
+body.auto-theme--dark .palette-status,
+body.auto-theme--dark .phrase-history-source,
+body.auto-theme--dark .phrase-history-add:not(.added),
+body.auto-theme--dark .phrase-history-more-btn:hover:not(:disabled),
+body.auto-theme--dark .phrase-add-note.success,
+body.auto-theme--dark .roster-api-percent,
+body.auto-theme--dark .roster-pwd.on,
+body.auto-theme--dark .roster-pwd-new,
+body.auto-theme--dark .weather-card:hover,
+body.auto-theme--dark .timetable-row--current .timetable-label,
+body.auto-theme--dark .seat-front-label,
+body.auto-theme--dark .seat-status,
+body.auto-theme--dark .seat-csv-help summary,
+body.auto-theme--dark .plaza-mini-btn.on,
+body.auto-theme--dark .plaza-card-sign,
+body.auto-theme--dark button.plaza-follow.mutual,
+body.auto-theme--dark .plaza-popover-badge,
+body.auto-theme--dark .plaza-identity-menu button:hover,
+body.auto-theme--dark .space-tab.active{
+    color:var(--theme-accent-text)!important;
+}
+
+/* 深色自动主题下统一滚动条，避免浅色系统滚动条割裂深色面板 */
+body.auto-theme--dark{scrollbar-color:rgba(255,255,255,.22) transparent;scrollbar-width:thin}
+body.auto-theme--dark ::-webkit-scrollbar{width:10px;height:10px}
+body.auto-theme--dark ::-webkit-scrollbar-track{background:rgba(255,255,255,.035)}
+body.auto-theme--dark ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.20);border-radius:6px}
+body.auto-theme--dark ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.30)}
+
+/* 深色自动主题里，主色文字也用更亮的 accent，避免深色面上主色偏暗 */
+body.auto-theme--dark .timetable-label,
+body.auto-theme--dark .timetable-editor-label,
+body.auto-theme--dark input:checked~.switch-text,
+body.auto-theme--dark .plaza-btn:hover,
+body.auto-theme--dark .plaza-mini-btn:hover,
+body.auto-theme--dark .plaza-keypad button:hover,
+body.auto-theme--dark .space-tab:hover,
+body.auto-theme--dark .settings-entry:hover .settings-entry-arrow,
+body.auto-theme--dark .seat-label.is-editing{
+    color:var(--theme-accent-text)!important;
 }
