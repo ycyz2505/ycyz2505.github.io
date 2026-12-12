@@ -3,7 +3,7 @@
 // 背景壁纸：内置节气图 + 本地上传（自动压缩成 1920×1080 以内的 JPEG）
 //
 // 壁纸只改 body 的背景，不覆盖卡片 / 模态框的主题色；
-// 另有一层可调的白色遮罩，保证浅色卡片和文字仍然清楚。
+// 可读性交给半透明玻璃卡片和「自动」主题，不再铺白色遮罩。
 // ============================================================
 
 window.App = window.App || {};
@@ -17,7 +17,6 @@ window.App.ThemeWallpaper = {
         version: 2,
         enabled: false,
         image: '',
-        dim: 35,
         name: '',
         rotation: {
             enabled: false,
@@ -102,11 +101,7 @@ window.App.ThemeWallpaper = {
         document.body.classList.toggle('wallpaper-on', active);
 
         if (active) {
-            const dim = Math.max(0, Math.min(80, Number(data.dim) || 0)) / 100;
-
-            style.backgroundImage =
-                `linear-gradient(rgba(255,255,255,${dim}), rgba(255,255,255,${dim})), ` +
-                `url("${image}")`;
+            style.backgroundImage = `url("${image}")`;
             style.backgroundSize = 'cover';
             style.backgroundPosition = 'center';
             style.backgroundAttachment = 'scroll';
@@ -131,14 +126,6 @@ window.App.ThemeWallpaper = {
     setEnabled(on) {
         const data = this.get();
         data.enabled = !!on;
-        this.save(data);
-        this.apply();
-        return data;
-    },
-
-    setDim(value) {
-        const data = this.get();
-        data.dim = Math.max(0, Math.min(80, Number(value) || 0));
         this.save(data);
         this.apply();
         return data;
@@ -271,11 +258,6 @@ window.App.ThemeWallpaperUI = {
             this.refresh();
             window.App.ModalPalette?.status?.('壁纸已清除');
         });
-
-        document.getElementById('wallpaperDim')?.addEventListener('input', e => {
-            window.App.ThemeWallpaper.setDim(e.target.value);
-            this.syncDim();
-        });
     },
 
     buildPresets() {
@@ -318,11 +300,6 @@ window.App.ThemeWallpaperUI = {
         const enabled = document.getElementById('wallpaperEnabledSwitch');
         if (enabled) enabled.checked = !!data.enabled;
 
-        const dim = document.getElementById('wallpaperDim');
-        if (dim) dim.value = data.dim;
-
-        this.syncDim();
-
         const preview = document.getElementById('wallpaperPreview');
         if (preview) {
             preview.innerHTML = '';
@@ -344,11 +321,5 @@ window.App.ThemeWallpaperUI = {
         });
 
         window.App.WallpaperRotation?.refreshUI?.();
-    },
-
-    syncDim() {
-        const data = window.App.ThemeWallpaper.get();
-        const value = document.getElementById('wallpaperDimValue');
-        if (value) value.textContent = Math.round(data.dim) + '%';
     }
 };

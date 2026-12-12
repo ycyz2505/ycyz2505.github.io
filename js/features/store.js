@@ -91,7 +91,6 @@ window.App.Store = {
             version: 2,
             enabled: false,
             image: '',
-            dim: 35,
             name: '',
             rotation: {
                 enabled: false,

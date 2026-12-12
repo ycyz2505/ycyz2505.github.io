@@ -66,11 +66,9 @@ window.App.AutoTheme = {
         const sample = this._sample;
         if (!sample) return `正在分析「${name}」…`;
 
-        const dim = Math.max(0, Math.min(0.8, (Number(data.dim) || 0) / 100));
-        const effective = sample.meanLum * (1 - dim) + dim;
-        const dark = effective >= 0.179;
+        const dark = sample.meanLum >= 0.179;
 
-        return `「${name}」· 平均亮度 ${Math.round(effective * 100)}% · ` +
+        return `「${name}」· 平均亮度 ${Math.round(sample.meanLum * 100)}% · ` +
             `${dark ? '深色文字' : '浅色文字'} · 每一块文字单独计算对比度`;
     },
 
@@ -122,7 +120,7 @@ window.App.AutoTheme = {
             });
     },
 
-    // 壁纸换图 / 遮罩变化时由 wallpaper.js 调用
+    // 壁纸换图时由 wallpaper.js 调用
     onWallpaperChange() {
         if (!this.isActive()) return;
         this.apply();
@@ -184,9 +182,8 @@ window.App.AutoTheme = {
         root.style.setProperty('--auto-primary', `rgb(${rgb.join(', ')})`);
 
         // 壁纸整体偏暗时，玻璃卡片稍微加一点不透明度，避免文字被花纹吃掉
-        const dim = Math.max(0, Math.min(0.8, (Number(data.dim) || 0) / 100));
-        const mean = sample.meanLum * (1 - dim) + dim;
-        const busy = sample.contrast * (1 - dim) > 0.42;
+        const mean = sample.meanLum;
+        const busy = sample.contrast > 0.42;
         const darkBg = mean < 0.34;
 
         document.body?.classList.toggle('auto-theme', true);
@@ -244,7 +241,6 @@ window.App.AutoTheme = {
     refreshAdaptive() {
         if (!this._sample) return;
 
-        const dim = Math.max(0, Math.min(0.8, (Number(window.App.ThemeWallpaper?.get()?.dim) || 0) / 100));
         const seen = new Set();
 
         this.TARGETS.forEach(target => {
@@ -255,7 +251,7 @@ window.App.AutoTheme = {
                 const rect = el.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
 
-                const stats = this.regionStats(rect, this._sample, dim, target.glass);
+                const stats = this.regionStats(rect, this._sample, target.glass);
                 if (!stats) return;
 
                 this.paintAdaptive(el, stats);
@@ -301,7 +297,7 @@ window.App.AutoTheme = {
     },
 
     // 在元素矩形内取样，返回最坏情况下的对比度与选择结果
-    regionStats(rect, sample, dim, glassAlpha) {
+    regionStats(rect, sample, glassAlpha) {
         const cols = sample.cols;
         const rows = sample.rows;
         const vw = window.innerWidth || document.documentElement.clientWidth;
@@ -326,7 +322,7 @@ window.App.AutoTheme = {
                 if (sx < rect.left || sx > rect.right) continue;
 
                 const raw = sample.lum[y * cols + x];
-                let effective = raw * (1 - dim) + dim;
+                let effective = raw;
 
                 // 文字下面若有半透明卡片，按卡片底色再混合一次
                 if (glassAlpha > 0) {
@@ -340,8 +336,7 @@ window.App.AutoTheme = {
 
         if (!values.length) {
             // 元素恰好落在取样网格之外时，退回整张图的平均值
-            const effective = sample.meanLum * (1 - dim) + dim;
-            values.push(effective);
+            values.push(sample.meanLum);
         }
 
         values.sort((a, b) => a - b);
