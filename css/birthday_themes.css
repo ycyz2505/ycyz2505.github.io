@@ -2952,3 +2952,356 @@
         border-top: 4px solid rgba(92, 225, 230, .3);
     }
 }
+
+/* ------------------------------------------------------------
+   猫 · 猫的生日会
+   ------------------------------------------------------------ */
+
+.bd-shell.bd-theme-cat {
+    --bd-board: #14251d;
+    --bd-board-deep: #09140f;
+    --bd-chalk: #fff6e8;
+    --bd-chalk-dim: #c9c0b0;
+    --bd-amber: #f2b880;
+    --bd-coral: #e8877a;
+    --bd-mint: #9ad6b8;
+    --bd-blue: #a8c8d8;
+    background:
+        linear-gradient(180deg, rgba(7, 18, 13, .88), rgba(12, 28, 21, .93)),
+        radial-gradient(ellipse at 80% 12%, rgba(242, 184, 128, .14), transparent 36%),
+        url("../images/birthday/themes/cat.webp") center 22% / cover no-repeat;
+}
+
+.bd-theme-cat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 50% 62%, rgba(255, 246, 232, .10) 0 4px, transparent 5px) 0 0 / 96px 96px,
+        radial-gradient(circle at 50% 62%, rgba(154, 214, 184, .08) 0 3px, transparent 4px) 37px 29px / 131px 117px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .7), transparent 76%);
+}
+
+.bd-theme-cat .bd-head {
+    position: relative;
+    z-index: 1;
+}
+
+.bd-theme-cat .bd-kicker {
+    color: var(--bd-amber);
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    letter-spacing: .12em;
+}
+
+.bd-theme-cat .bd-kicker::before {
+    content: "MEOW / ";
+    color: var(--bd-mint);
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    font-size: 11px;
+}
+
+.bd-theme-cat .bd-kicker::after {
+    background: repeating-linear-gradient(90deg, rgba(242, 184, 128, .7) 0 6px, transparent 6px 11px);
+}
+
+.bd-theme-cat .bd-name {
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: clamp(58px, 5.8vw, 100px);
+    color: #fff9ee;
+    letter-spacing: .05em;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .2), 0 0 30px rgba(242, 184, 128, .18);
+}
+
+.bd-theme-cat .bd-name::after {
+    width: 130px;
+    height: 4px;
+    background: radial-gradient(circle, var(--bd-coral) 0 3px, transparent 4px) 0 0 / 18px 6px repeat-x;
+    transform: rotate(-1deg);
+}
+
+.bd-theme-cat .bd-meta {
+    color: var(--bd-chalk);
+    font-family: "STKaiti", "KaiTi", serif;
+}
+
+.bd-theme-cat .bd-meta span {
+    color: var(--bd-mint);
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    font-size: 10px;
+}
+
+.bd-theme-cat .bd-cake-stage {
+    z-index: 1;
+}
+
+.bd-theme-cat .bd-cake-stage::before {
+    content: "";
+    position: absolute;
+    left: 15%;
+    top: 8%;
+    width: 8px;
+    height: 8px;
+    background: var(--bd-coral);
+    border-radius: 50%;
+    box-shadow:
+        14px 0 0 var(--bd-coral), 28px 0 0 var(--bd-coral),
+        21px 9px 0 var(--bd-coral);
+    opacity: .6;
+}
+
+.bd-theme-cat .bd-cake-stage::after {
+    content: "";
+    position: absolute;
+    right: 10%;
+    bottom: 12%;
+    width: 8px;
+    height: 8px;
+    background: var(--bd-amber);
+    border-radius: 50%;
+    box-shadow:
+        14px 0 0 var(--bd-amber), 28px 0 0 var(--bd-amber),
+        21px -9px 0 var(--bd-amber);
+    opacity: .5;
+}
+
+.bd-theme-cat .bd-polaroid {
+    transform: rotate(-1.2deg);
+    padding: 14px 14px 44px;
+    background: #fff8ec;
+    border-radius: 10px;
+    box-shadow: 0 18px 34px rgba(0, 0, 0, .38), 0 0 0 2px rgba(242, 184, 128, .18);
+}
+
+.bd-theme-cat .bd-polaroid::after {
+    content: "ฅ^•ﻌ•^ฅ  生日快乐";
+    color: #6e5a49;
+    font-family: "STKaiti", "KaiTi", serif;
+    letter-spacing: .05em;
+}
+
+.bd-theme-cat .bd-polaroid::before {
+    content: "🐾";
+    position: absolute;
+    top: -18px;
+    right: -16px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff8ec;
+    border: 2px solid var(--bd-coral);
+    border-radius: 50%;
+    font-size: 23px;
+    transform: rotate(11deg);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, .18);
+}
+
+.bd-theme-cat .bd-tape {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .2) 0 8px, transparent 8px 16px),
+        rgba(242, 184, 128, .48);
+}
+
+.bd-theme-cat .bd-cake-shade {
+    background:
+        radial-gradient(ellipse at 50% 12%, rgba(242, 184, 128, .13), transparent 44%),
+        linear-gradient(to top, rgba(9, 20, 15, .3), transparent 42%);
+}
+
+.bd-theme-cat .bd-candle b {
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 38%),
+        linear-gradient(#f2b880, #cf8757);
+    color: #14251d;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-weight: 700;
+}
+
+.bd-theme-cat .bd-flame {
+    background: radial-gradient(circle at 50% 72%, #fffbe0 0 18%, #ffe066 42%, #e8877a 78%, rgba(232, 135, 122, 0) 100%);
+    box-shadow: 0 0 18px 6px rgba(242, 184, 128, .4), 0 0 36px 12px rgba(232, 135, 122, .1);
+}
+
+.bd-theme-cat .bd-cake-hint {
+    margin-top: 24px;
+    padding: 5px 17px;
+    background: rgba(255, 248, 236, .1);
+    color: var(--bd-amber);
+    border: 1px solid rgba(242, 184, 128, .45);
+    border-radius: 18px;
+    transform: rotate(-.7deg);
+    font-family: "STKaiti", "KaiTi", serif;
+}
+
+.bd-theme-cat .bd-side {
+    border-left: 1px dashed rgba(242, 184, 128, .3);
+}
+
+.bd-theme-cat .bd-player {
+    position: relative;
+    border-top: 2px solid var(--bd-amber);
+    border-bottom: 2px solid var(--bd-amber);
+    background: rgba(7, 18, 13, .55);
+    padding: 18px 14px 14px;
+}
+
+.bd-theme-cat .bd-player::before {
+    content: "MEOW FM";
+    position: absolute;
+    top: -10px;
+    right: 9px;
+    padding: 1px 8px;
+    background: var(--bd-coral);
+    color: #fff8ec;
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+.bd-theme-cat .bd-player-title {
+    color: var(--bd-amber);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 21px;
+}
+
+.bd-theme-cat .bd-song-select,
+.bd-theme-cat .bd-lyric-controls select {
+    color: var(--bd-chalk);
+    background: #102019;
+    border-color: rgba(242, 184, 128, .4);
+}
+
+.bd-theme-cat .bd-play {
+    border-color: var(--bd-coral);
+    background: var(--bd-coral);
+    color: #fff8ec;
+}
+
+.bd-theme-cat .bd-play:hover {
+    background: var(--bd-mint);
+    border-color: var(--bd-mint);
+    color: #14251d;
+}
+
+.bd-theme-cat .bd-time {
+    color: var(--bd-amber);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-cat .bd-lyrics {
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+}
+
+.bd-theme-cat .bd-lyric-current {
+    color: #fff9ee;
+    font-size: 30px;
+    text-shadow: 0 0 22px rgba(242, 184, 128, .2);
+}
+
+.bd-theme-cat .bd-lyric-next {
+    color: rgba(201, 192, 176, .42);
+}
+
+.bd-theme-cat .bd-lyric-line.active {
+    color: var(--bd-amber);
+}
+
+.bd-theme-cat .bd-lyric-card.active {
+    border-left-color: var(--bd-coral);
+    background: rgba(232, 135, 122, .08);
+}
+
+.bd-theme-cat .bd-lyric-controls {
+    color: rgba(201, 192, 176, .5);
+}
+
+.bd-theme-cat .bd-action {
+    border: 1px solid rgba(242, 184, 128, .35);
+    background: rgba(7, 18, 13, .36);
+    border-radius: 20px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 15px;
+}
+
+.bd-theme-cat .bd-action:hover {
+    border-color: var(--bd-amber);
+    background: rgba(242, 184, 128, .1);
+}
+
+.bd-theme-cat .bd-section-head {
+    border-bottom: 1px solid rgba(242, 184, 128, .28);
+}
+
+.bd-theme-cat .bd-section-head span {
+    color: var(--bd-chalk);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 19px;
+}
+
+.bd-theme-cat .bd-section-head button {
+    color: var(--bd-amber);
+}
+
+.bd-theme-cat .bd-photo {
+    border-color: #fff8ec;
+    transform: rotate(-1.3deg);
+    border-radius: 2px;
+}
+
+.bd-theme-cat .bd-photo:nth-child(even) {
+    transform: rotate(1.5deg);
+}
+
+.bd-theme-cat .bd-message {
+    background:
+        radial-gradient(circle at 18px 18px, rgba(232, 135, 122, .16) 0 3px, transparent 4px),
+        #fff5e5;
+    color: #4a3a2d;
+    border-left: 4px solid var(--bd-coral);
+    transform: rotate(-1deg);
+    border-radius: 6px 6px 16px 6px;
+}
+
+.bd-theme-cat .bd-message:nth-child(2n) {
+    border-left-color: var(--bd-amber);
+    transform: rotate(1.2deg);
+}
+
+.bd-theme-cat .bd-message:nth-child(3n) {
+    border-left-color: var(--bd-mint);
+    transform: rotate(-.4deg);
+}
+
+.bd-theme-cat .bd-message p {
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 19px;
+}
+
+.bd-theme-cat .bd-message-meta {
+    color: #8b7767;
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+}
+
+.bd-theme-cat .bd-confirm-card {
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(242, 184, 128, .12), transparent 55%),
+        #14251d;
+    border: 2px solid var(--bd-amber);
+    border-radius: 10px;
+    box-shadow: 10px 10px 0 rgba(0, 0, 0, .28);
+}
+
+.bd-theme-cat .bd-confirm-title {
+    color: var(--bd-amber);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 29px;
+}
+
+@media (max-width: 1180px) {
+    .bd-theme-cat .bd-side {
+        border-left: 0;
+        border-top: 1px dashed rgba(242, 184, 128, .3);
+    }
+}

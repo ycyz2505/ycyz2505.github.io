@@ -58,6 +58,11 @@ window.App = window.App || {};
             id: 'pixel',
             name: '像素 · 8-bit 生日',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'cat',
+            name: '猫 · 猫的生日会',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
