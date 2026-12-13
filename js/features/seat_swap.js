@@ -1441,6 +1441,7 @@ window.App = window.App || {};
                     '</div>' +
                 '</div>' +
                 (details ? '<div class="seat-swap-form-note" style="margin-bottom:10px">' + esc(details) + '</div>' : '') +
+                '<div class="seat-swap-form-note" style="margin-bottom:10px">预览上方为讲台 / 教室前侧，第 1 排紧挨讲台，向下依次到第 8 排。</div>' +
                 '<div class="seat-swap-preview-cols">' +
                     '<div class="seat-swap-preview-col"><h5>当前座位 <span>' + esc(formatTime(Date.now())) + '</span></h5>' +
                         currentHtml + '</div>' +
@@ -1458,6 +1459,12 @@ window.App = window.App || {};
             });
             html += '</div>';
 
+            // 讲台始终画在预览的最上方：预览按“前 → 后”阅读，讲台/第1排在上方。
+            if (layout.podiumIndex >= 0) {
+                html += '<div class="seat-swap-mini-row"><span class="seat-swap-mini-row-label">讲台</span>' +
+                    '<div class="seat-swap-mini-group podium" style="grid-column:span 4">讲台 / 前侧（固定）</div></div>';
+            }
+
             layout.physicalRows.forEach(function (pr) {
                 html += '<div class="seat-swap-mini-row"><span class="seat-swap-mini-row-label">第' + pr.phys + '排</span>';
                 layout.groups.forEach(function (group) {
@@ -1474,11 +1481,6 @@ window.App = window.App || {};
                 });
                 html += '</div>';
             });
-
-            if (layout.podiumIndex >= 0) {
-                html += '<div class="seat-swap-mini-row"><span class="seat-swap-mini-row-label">讲台</span>' +
-                    '<div class="seat-swap-mini-group podium" style="grid-column:span 4">讲台（固定）</div></div>';
-            }
 
             html += '</div>';
             return html;
