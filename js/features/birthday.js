@@ -18,7 +18,12 @@ window.App = window.App || {};
     var MAX_PHOTOS = 30;
 
     var THEMES = [
-        { id: 'default', name: '默认 · 黑板生日会' }
+        { id: 'default', name: '默认 · 黑板生日会' },
+        {
+            id: 'football',
+            name: '足球 · 绿茵看台',
+            cake: 'images/birthday/default/cake.jpg'
+        }
     ];
 
     var SONGS = [
@@ -822,7 +827,11 @@ window.App = window.App || {};
             var blown = !!event.candleBlown;
             var messages = this.messagesFor(event.id);
             var photos = this.photosFor(event.id, true).slice(0, 6);
-            var theme = (event.themeId || found.profile.themeId || 'default');
+            var themeInfo = THEMES.find(function (item) {
+                return item.id === (event.themeId || found.profile.themeId || 'default');
+            }) || THEMES[0];
+            var theme = themeInfo.id;
+            var cake = themeInfo.cake || 'images/birthday/default/cake.jpg';
 
             this.el.page.innerHTML = '' +
                 '<div class="bd-shell bd-theme-' + esc(theme) + '">' +
@@ -836,7 +845,7 @@ window.App = window.App || {};
                     '<main class="bd-main">' +
                         '<section class="bd-cake-stage" data-bd-act="cake">' +
                             '<div class="bd-polaroid">' +
-                                '<img class="bd-cake-img" src="images/birthday/default/cake.jpg" alt="生日蛋糕">' +
+                                '<img class="bd-cake-img" src="' + esc(cake) + '" alt="生日蛋糕">' +
                                 '<div class="bd-cake-shade"></div>' +
                                 '<div class="bd-candles' + (blown ? ' is-blown' : '') + '">' +
                                     digits.map(function (d) {
