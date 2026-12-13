@@ -581,6 +581,9 @@ window.App = window.App || {};
             this.applySearch(this.search);
             this.refreshPick();
             this.refreshCsvPreview();
+
+            // 换座方案会按讲台位置修正“前侧/后侧”标签
+            try { App.SeatSwap?.syncSeatLabels?.(); } catch (e) { /* ignore */ }
         },
 
         createCellEl: function (cell, r, c, cols) {

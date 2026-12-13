@@ -1299,3 +1299,7 @@ body.auto-theme--dark .settings-entry:hover .settings-entry-arrow,
 body.auto-theme--dark .seat-label.is-editing{
     color:var(--theme-accent-text)!important;
 }
+
+/* 座位表前后标签：根据讲台在数据顶部还是底部自动切换 */
+.seat-front-label.is-back,.seat-back-label.is-back{color:var(--theme-muted)}
+.seat-front-label.is-front,.seat-back-label.is-front{color:var(--theme-primary-active)}

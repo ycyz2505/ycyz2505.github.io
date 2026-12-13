@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/plaza.css">
     <link rel="stylesheet" href="css/pain_wall.css">
+    <link rel="stylesheet" href="css/seat_swap.css">
 </head>
 <body>
     <div id="serviceBanner">
@@ -495,6 +496,11 @@
                     本网站是网站作者在初中时做的，稍微改了下就搬过来了。因为整体重构过，所以有一些 bug，且功能不完善的问题。
 
                     待添加的新功能：自定义倒计时（不只是高考倒计时，如一月考倒计时、期末倒计时等）、方便地统计需要讲的题目（课前统计好，课上老师直接讲）等。欢迎提建议。
+
+                    2026.12.13
+                    1. 座位表新增「换座方案」：支持规则方案和手工映射，可创建、编辑、复制、删除、导入、导出多个方案；
+                    2. 应用前显示旧座位 → 新座位预览，自动保留最近 3 份座位表备份，所有操作写入操作日志；
+                    3. 换座方案不需要管理员密码；未登录操作在日志中记为「未登录」，可配合教室监控核对；座位表前后标签按讲台位置自动修正。
 
                     2026.12.12
                     1. 主题设置新增「自动」主题：按壁纸主色染色整套界面，并自动选择深色 / 浅色模式；倒计时、时间轴、金句等文字逐块计算对比度；
@@ -1038,6 +1044,7 @@
                 <div class="settings-header">
                     <h3>座位表</h3>
                     <div class="settings-header-actions">
+                        <button type="button" class="seat-swap-open" id="seatSwapOpen">🔁 换座方案</button>
                         <span class="maximize-btn" id="maximizeSeating">⛶</span>
                         <span class="close-btn" id="closeSeating">&times;</span>
                     </div>
@@ -1187,6 +1194,8 @@
 
                     </aside>
                 </div>
+
+                <div class="seat-swap-layer" id="seatSwapLayer" hidden></div>
 
                 <div class="seat-pick-overlay" id="seatPickOverlay">
                     <div class="seat-pick-card">
@@ -1461,6 +1470,7 @@
     <script src="js/features/modal_plaza.js"></script>
     <script src="js/features/modal_space.js"></script>
     <script src="js/features/pain_wall.js"></script>
+    <script src="js/features/seat_swap.js"></script>
 
     <script>
         (function () {
