@@ -53,6 +53,11 @@ window.App = window.App || {};
             id: 'music',
             name: '音乐 · 黑胶生日会',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'pixel',
+            name: '像素 · 8-bit 生日',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
