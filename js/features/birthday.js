@@ -38,6 +38,11 @@ window.App = window.App || {};
             id: 'math',
             name: '数学 · 草稿纸上的证明',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'space',
+            name: '宇宙 · 星轨',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
