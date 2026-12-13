@@ -43,6 +43,11 @@ window.App = window.App || {};
             id: 'space',
             name: '宇宙 · 星轨',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'ocean',
+            name: '海洋 · 潮汐',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
