@@ -1083,3 +1083,368 @@
         border-top: 3px solid rgba(255, 122, 162, .34);
     }
 }
+
+/* ------------------------------------------------------------
+   数学 · 草稿纸上的证明
+   ------------------------------------------------------------ */
+
+.bd-shell.bd-theme-math {
+    --bd-board: #101d36;
+    --bd-board-deep: #07101f;
+    --bd-chalk: #f4efe3;
+    --bd-chalk-dim: #b8c4d8;
+    --bd-amber: #e9b44c;
+    --bd-coral: #d1495b;
+    --bd-mint: #66c7b2;
+    --bd-blue: #8fb8d8;
+    background:
+        linear-gradient(180deg, rgba(5, 15, 31, .90), rgba(5, 17, 35, .94)),
+        repeating-linear-gradient(0deg, rgba(143, 184, 216, .075) 0 1px, transparent 1px 30px),
+        repeating-linear-gradient(90deg, rgba(143, 184, 216, .075) 0 1px, transparent 1px 30px),
+        url("../images/birthday/themes/math.webp") center / cover no-repeat;
+}
+
+.bd-theme-math::after {
+    content: "";
+    position: absolute;
+    inset: 22px;
+    border: 1px solid rgba(143, 184, 216, .16);
+    pointer-events: none;
+}
+
+.bd-theme-math .bd-head {
+    position: relative;
+    padding-left: 18px;
+    border-left: 2px solid var(--bd-coral);
+}
+
+.bd-theme-math .bd-head::after {
+    content: "∎";
+    position: absolute;
+    left: 18px;
+    bottom: -22px;
+    color: var(--bd-coral);
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 22px;
+}
+
+.bd-theme-math .bd-kicker {
+    color: var(--bd-mint);
+    font-family: "Cambria Math", "STZhongsong", "Times New Roman", serif;
+    letter-spacing: .08em;
+}
+
+.bd-theme-math .bd-kicker::before {
+    content: "Q.E.D. / ";
+    color: var(--bd-coral);
+    font-style: italic;
+}
+
+.bd-theme-math .bd-kicker::after {
+    width: 84px;
+    background: repeating-linear-gradient(90deg, rgba(102, 199, 178, .65) 0 2px, transparent 2px 7px);
+}
+
+.bd-theme-math .bd-name {
+    font-family: "STZhongsong", "Cambria Math", "Times New Roman", "STKaiti", serif;
+    font-size: clamp(56px, 5.4vw, 96px);
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, .28);
+}
+
+.bd-theme-math .bd-name::before {
+    content: "∴ ";
+    color: var(--bd-amber);
+    font-family: "Cambria Math", serif;
+    font-weight: 400;
+    font-size: .55em;
+    vertical-align: .2em;
+}
+
+.bd-theme-math .bd-name::after {
+    width: 210px;
+    height: 1px;
+    margin-top: 13px;
+    background: repeating-linear-gradient(90deg, var(--bd-blue) 0 12px, transparent 12px 18px);
+    transform: none;
+}
+
+.bd-theme-math .bd-meta {
+    color: var(--bd-chalk);
+    font-family: "Cambria Math", "STZhongsong", serif;
+    letter-spacing: .04em;
+}
+
+.bd-theme-math .bd-meta span {
+    color: var(--bd-mint);
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    letter-spacing: .08em;
+}
+
+.bd-theme-math .bd-cake-stage {
+    z-index: 1;
+}
+
+.bd-theme-math .bd-cake-stage::before {
+    content: "f(x)";
+    position: absolute;
+    left: 5%;
+    top: 11%;
+    color: rgba(143, 184, 216, .5);
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 22px;
+    font-style: italic;
+    transform: rotate(-7deg);
+}
+
+.bd-theme-math .bd-polaroid {
+    transform: rotate(1.3deg);
+    padding: 13px 13px 44px;
+    background:
+        linear-gradient(90deg, transparent 39px, rgba(209, 73, 91, .35) 39px 40px, transparent 40px),
+        repeating-linear-gradient(0deg, #f4efe3 0 27px, #d9e0e7 27px 28px);
+    border: 1px solid rgba(7, 16, 31, .3);
+    box-shadow: 12px 12px 0 rgba(0, 0, 0, .25);
+}
+
+.bd-theme-math .bd-polaroid::after {
+    content: "生日定理 · 证毕";
+    color: #4a566b;
+    font-family: "STZhongsong", "Cambria Math", serif;
+    letter-spacing: .06em;
+}
+
+.bd-theme-math .bd-polaroid::before {
+    content: "π";
+    position: absolute;
+    top: -17px;
+    left: -16px;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bd-amber);
+    color: #101d36;
+    border: 2px solid #101d36;
+    border-radius: 50%;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 27px;
+    font-style: italic;
+    transform: rotate(-8deg);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, .22);
+}
+
+.bd-theme-math .bd-tape {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 8px, transparent 8px 16px),
+        rgba(143, 184, 216, .4);
+}
+
+.bd-theme-math .bd-cake-shade {
+    background:
+        radial-gradient(ellipse at 50% 12%, rgba(233, 180, 76, .12), transparent 44%),
+        linear-gradient(to top, rgba(5, 16, 31, .3), transparent 42%);
+}
+
+.bd-theme-math .bd-candle b {
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 38%),
+        linear-gradient(#e9b44c, #c98c24);
+    color: #101d36;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-weight: 700;
+}
+
+.bd-theme-math .bd-flame {
+    background: radial-gradient(circle at 50% 72%, #fffbe0 0 18%, #ffe066 42%, #e9b44c 78%, rgba(233, 180, 76, 0) 100%);
+    box-shadow: 0 0 16px 5px rgba(233, 180, 76, .42), 0 0 34px 12px rgba(233, 180, 76, .12);
+}
+
+.bd-theme-math .bd-cake-hint {
+    margin-top: 24px;
+    padding: 4px 13px;
+    background: transparent;
+    color: var(--bd-blue);
+    border-bottom: 1px dashed rgba(143, 184, 216, .55);
+    border-radius: 0;
+    transform: none;
+    font-family: "STZhongsong", "Cambria Math", serif;
+    letter-spacing: .06em;
+}
+
+.bd-theme-math .bd-cake-hint::after {
+    content: "  ∎";
+    color: var(--bd-coral);
+    font-family: "Cambria Math", serif;
+}
+
+.bd-theme-math .bd-side {
+    border-left: 1px solid rgba(143, 184, 216, .3);
+}
+
+.bd-theme-math .bd-player {
+    position: relative;
+    border: 1px solid rgba(143, 184, 216, .48);
+    background:
+        linear-gradient(180deg, rgba(7, 16, 31, .72), rgba(16, 29, 54, .32));
+    padding: 18px 14px 14px;
+}
+
+.bd-theme-math .bd-player::before {
+    content: "PROOF";
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    padding: 0 6px;
+    background: var(--bd-board);
+    color: var(--bd-coral);
+    font-family: "Consolas", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.bd-theme-math .bd-player-title {
+    color: var(--bd-amber);
+    font-family: "STZhongsong", "Cambria Math", serif;
+    letter-spacing: .05em;
+}
+
+.bd-theme-math .bd-song-select,
+.bd-theme-math .bd-lyric-controls select {
+    color: var(--bd-chalk);
+    background: #07101f;
+    border-color: rgba(143, 184, 216, .4);
+}
+
+.bd-theme-math .bd-play {
+    border-color: var(--bd-mint);
+    background: transparent;
+    color: var(--bd-mint);
+}
+
+.bd-theme-math .bd-play:hover {
+    background: var(--bd-mint);
+    color: #101d36;
+}
+
+.bd-theme-math .bd-time {
+    color: var(--bd-blue);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-math .bd-lyrics {
+    font-family: "STZhongsong", "Cambria Math", "STKaiti", serif;
+}
+
+.bd-theme-math .bd-lyric-current {
+    color: var(--bd-amber);
+    font-size: 29px;
+    border-bottom: 1px dashed rgba(233, 180, 76, .35);
+    padding-bottom: 4px;
+}
+
+.bd-theme-math .bd-lyric-next {
+    color: rgba(184, 196, 216, .45);
+}
+
+.bd-theme-math .bd-lyric-line.active {
+    color: var(--bd-amber);
+}
+
+.bd-theme-math .bd-lyric-card.active {
+    border-left-color: var(--bd-mint);
+    background: rgba(102, 199, 178, .08);
+    color: var(--bd-chalk);
+}
+
+.bd-theme-math .bd-lyric-controls {
+    color: rgba(184, 196, 216, .5);
+}
+
+.bd-theme-math .bd-action {
+    border: 1px solid rgba(143, 184, 216, .36);
+    background: rgba(7, 16, 31, .4);
+    font-family: "STZhongsong", "Cambria Math", "Microsoft YaHei", serif;
+    border-radius: 0;
+}
+
+.bd-theme-math .bd-action:hover {
+    border-color: var(--bd-amber);
+    background: rgba(233, 180, 76, .1);
+}
+
+.bd-theme-math .bd-section-head {
+    border-bottom: 1px solid rgba(143, 184, 216, .35);
+}
+
+.bd-theme-math .bd-section-head span {
+    color: var(--bd-chalk);
+    font-family: "STZhongsong", "Cambria Math", serif;
+}
+
+.bd-theme-math .bd-section-head button {
+    color: var(--bd-amber);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-math .bd-photo {
+    border-color: #f4efe3;
+    transform: rotate(-.8deg);
+}
+
+.bd-theme-math .bd-photo:nth-child(even) {
+    transform: rotate(1.2deg);
+}
+
+.bd-theme-math .bd-message {
+    background:
+        linear-gradient(90deg, transparent 31px, rgba(209, 73, 91, .32) 31px 32px, transparent 32px),
+        repeating-linear-gradient(0deg, #f4efe3 0 25px, #dbe3ea 25px 26px);
+    color: #243247;
+    border: 1px solid rgba(7, 16, 31, .14);
+    transform: rotate(-.8deg);
+}
+
+.bd-theme-math .bd-message:nth-child(2n) {
+    transform: rotate(.9deg);
+}
+
+.bd-theme-math .bd-message:nth-child(3n) {
+    transform: rotate(-.3deg);
+}
+
+.bd-theme-math .bd-message p {
+    font-family: "STKaiti", "KaiTi", "STZhongsong", serif;
+    font-size: 18px;
+    padding-left: 10px;
+}
+
+.bd-theme-math .bd-message-meta {
+    color: #5c687b;
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    padding-left: 10px;
+}
+
+.bd-theme-math .bd-confirm-card {
+    background:
+        repeating-linear-gradient(0deg, rgba(143, 184, 216, .06) 0 1px, transparent 1px 28px),
+        #101d36;
+    border: 1px solid var(--bd-blue);
+    box-shadow: 10px 10px 0 rgba(0, 0, 0, .3);
+}
+
+.bd-theme-math .bd-confirm-title {
+    color: var(--bd-amber);
+    font-family: "STZhongsong", "Cambria Math", serif;
+}
+
+@media (max-width: 1180px) {
+    .bd-theme-math .bd-side {
+        border-left: 0;
+        border-top: 1px solid rgba(143, 184, 216, .3);
+    }
+}

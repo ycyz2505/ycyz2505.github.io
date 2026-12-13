@@ -33,6 +33,11 @@ window.App = window.App || {};
             id: 'anime',
             name: '二次元 · 夜空放映厅',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'math',
+            name: '数学 · 草稿纸上的证明',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
