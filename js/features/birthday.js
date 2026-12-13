@@ -73,6 +73,11 @@ window.App = window.App || {};
             id: 'sakura',
             name: '樱花 · 花见',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'minimal',
+            name: '极简 · 留白',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
