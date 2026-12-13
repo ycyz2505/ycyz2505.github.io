@@ -333,6 +333,9 @@ window.App = window.App || {};
             }
 
             var birthday = App.Plaza.formatBirthday(App.Plaza.birthdayForDisplay(st));
+            var birthYear = App.Plaza.birthYearForDisplay(st) ||
+                (App.Birthday ? App.Birthday.studentYear(st) : 0);
+            if (birthday && birthYear) birthday = birthYear + ' 年 ' + birthday;
             var readable = App.Plaza.canReadBirthday(st);
             var hidden = st.birthdayVisible === false && !!st.secret;
             var birthdayHtml;
@@ -352,6 +355,12 @@ window.App = window.App || {};
                         (st.birthdayVisible !== false ? ' checked' : '') +
                         (App.PlazaCrypto.isAvailable() ? '' : ' disabled') + '>' +
                     '<i></i></label>';
+
+                birthdayHtml += '<span class="space-birthday-feature-note">' +
+                    (st.birthdayFeatureEnabled === false
+                        ? '生日页：未启用（在编辑资料里可开启）'
+                        : '生日页：已启用') +
+                    '</span>';
 
                 // 早期版本可能留下一份没有管理员副本的密文，提醒一下
                 if (hidden && !st.secret.adm) {
@@ -428,6 +437,8 @@ window.App = window.App || {};
             var st = this.current();
             var birthday = App.Plaza.birthdayForDisplay(st) || '';
             var m = /^(\d{1,2})-(\d{1,2})$/.exec(birthday);
+            var year = App.Plaza.birthYearForDisplay(st) ||
+                (App.Birthday ? App.Birthday.studentYear(st) : 0);
 
             // 编辑表单永远挂在「资料」标签页下，先把标签切回去
             this.tab = 'profile';
@@ -436,6 +447,9 @@ window.App = window.App || {};
                 nickname: st.nickname || '',
                 birthdayMonth: m ? Number(m[1]) : 0,
                 birthdayDay: m ? Number(m[2]) : 0,
+                birthdayYear: m ? (Number(year) || 0) : 0,
+                birthdayEnabled: st.birthdayFeatureEnabled !== false,
+                birthdayThemeId: st.birthdayThemeId || 'default',
                 birthdayVisible: st.birthdayVisible !== false,
                 signature: st.signature || '',
                 intro: st.intro || '',
@@ -475,6 +489,34 @@ window.App = window.App || {};
                     'data-url="' + esc(url) + '" title="' + esc(name) + '" ' +
                     'style="background-image:url(\'' + url + '\')"></button>';
             }).join('');
+
+            var themeOptions = (App.Birthday ? App.Birthday.THEMES : []).map(function (theme) {
+                return '<option value="' + esc(theme.id) + '"' +
+                    (d.birthdayThemeId === theme.id ? ' selected' : '') + '>' +
+                    esc(theme.name) + '</option>';
+            }).join('');
+
+            var featureHtml = this.isSelf()
+                ? '<div class="plaza-field">' +
+                    '<div class="plaza-field-label">生日页</div>' +
+                    '<div class="plaza-field-body">' +
+                        '<label class="space-switch">' +
+                            '<span>启用我的生日祝福</span>' +
+                            '<input type="checkbox" id="spaceBirthdayEnabled"' +
+                                (d.birthdayEnabled ? ' checked' : '') + '>' +
+                            '<i></i>' +
+                        '</label>' +
+                        '<div class="birthday-row">' +
+                            '<label class="space-birthday-theme-label">主题' +
+                                '<select class="plaza-input compact" id="spaceBirthdayTheme">' +
+                                    (themeOptions || '<option value="default">默认 · 黑板生日会</option>') +
+                                '</select>' +
+                            '</label>' +
+                        '</div>' +
+                        '<div class="plaza-hint">不启用时，生日当天不会出现在“更多功能”和顶部小祝福里。隐藏生日需要本人先登录并启用一次。</div>' +
+                    '</div>' +
+                '</div>'
+                : '';
 
             return '' +
                 '<div class="plaza-field">' +
@@ -524,6 +566,9 @@ window.App = window.App || {};
                         '<div class="birthday-row">' +
                             '<select class="plaza-input compact" id="spaceBirthdayMonth">' + monthOpts + '</select>' +
                             '<select class="plaza-input compact" id="spaceBirthdayDay">' + dayOpts + '</select>' +
+                            '<input type="number" class="plaza-input compact" id="spaceBirthdayYear" ' +
+                                'min="1990" max="2020" step="1" placeholder="出生年份" ' +
+                                'value="' + (d.birthdayYear || '') + '">' +
                             '<label class="space-switch">' +
                                 '<span>在广场中展示</span>' +
                                 '<input type="checkbox" id="spaceBirthdayVisible"' +
@@ -531,9 +576,12 @@ window.App = window.App || {};
                                 '<i></i>' +
                             '</label>' +
                         '</div>' +
-                        '<div class="plaza-hint">不展示时，生日会用你自己的密码加密后再存进文件</div>' +
+                        '<div class="plaza-hint">生日必须和出生年份一起填写，广场和生日页会显示年龄。' +
+                            '不展示时，生日和年份会用你自己的密码加密后再存进文件。</div>' +
                     '</div>' +
                 '</div>' +
+
+                featureHtml +
 
                 '<div class="plaza-field">' +
                     '<div class="plaza-field-label">个性签名</div>' +
@@ -785,7 +833,10 @@ window.App = window.App || {};
             if (el.id === 'spaceIntro') this.draft.intro = el.value;
             if (el.id === 'spaceBirthdayMonth') this.draft.birthdayMonth = Number(el.value) || 0;
             if (el.id === 'spaceBirthdayDay') this.draft.birthdayDay = Number(el.value) || 0;
+            if (el.id === 'spaceBirthdayYear') this.draft.birthdayYear = Number(el.value) || 0;
             if (el.id === 'spaceBirthdayVisible') this.draft.birthdayVisible = el.checked;
+            if (el.id === 'spaceBirthdayEnabled') this.draft.birthdayEnabled = el.checked;
+            if (el.id === 'spaceBirthdayTheme') this.draft.birthdayThemeId = el.value;
         },
 
         async toggleBirthday(visible, el) {
@@ -798,7 +849,9 @@ window.App = window.App || {};
             }
 
             var mmdd = App.Plaza.birthdayForDisplay(st) || '';
-            var result = await App.Plaza.setBirthdayFor(st, mmdd, visible);
+            var year = App.Plaza.birthYearForDisplay(st) ||
+                (App.Birthday ? App.Birthday.studentYear(st) : 0);
+            var result = await App.Plaza.setBirthdayFor(st, mmdd, visible, year);
 
             if (!result.ok) {
                 el.checked = !visible;
@@ -817,6 +870,17 @@ window.App = window.App || {};
                     App.Plaza.toast('操作失败');
                 }
                 return;
+            }
+
+            // 隐藏后生日页档案也要跟着加密保存，否则隐藏生日将无法 opt-in。
+            if (!visible && App.Birthday && st.birthdayFeatureEnabled !== false) {
+                var feature = await App.Birthday.setStudentFeature(
+                    st, true, st.birthdayThemeId || 'default');
+                if (!feature.ok) {
+                    App.Plaza.toast('生日已隐藏，但生日页未能自动启用，请稍后在编辑资料里再打开');
+                }
+            } else {
+                App.Birthday?.syncProfiles();
             }
 
             App.Plaza.toast(visible ? '生日会在广场上展示' : '生日已加密隐藏');
@@ -883,14 +947,20 @@ window.App = window.App || {};
             var introEl = document.getElementById('spaceIntro');
             var monthEl = document.getElementById('spaceBirthdayMonth');
             var dayEl = document.getElementById('spaceBirthdayDay');
+            var yearEl = document.getElementById('spaceBirthdayYear');
             var visibleEl = document.getElementById('spaceBirthdayVisible');
+            var enabledEl = document.getElementById('spaceBirthdayEnabled');
+            var themeEl = document.getElementById('spaceBirthdayTheme');
 
             if (nickEl) d.nickname = nickEl.value;
             if (signEl) d.signature = signEl.value;
             if (introEl) d.intro = introEl.value;
             if (monthEl) d.birthdayMonth = Number(monthEl.value) || 0;
             if (dayEl) d.birthdayDay = Number(dayEl.value) || 0;
+            if (yearEl) d.birthdayYear = Number(yearEl.value) || 0;
             if (visibleEl) d.birthdayVisible = visibleEl.checked;
+            if (enabledEl) d.birthdayEnabled = enabledEl.checked;
+            if (themeEl) d.birthdayThemeId = themeEl.value;
 
             var nickname = d.nickname.trim();
 
@@ -944,12 +1014,47 @@ window.App = window.App || {};
                     App.Plaza.setMedia(st.id, mediaPatch);
                 }
 
-                // 生日：公开/隐藏 + 月日，一起交给数据层处理
-                var birthday = (d.birthdayMonth && d.birthdayDay)
+                // 生日：月日 + 出生年份。年份是必填项，生日页靠它算年龄。
+                var hasDate = !!(d.birthdayMonth && d.birthdayDay);
+                var birthdayYear = Number(d.birthdayYear) || 0;
+
+                if (hasDate && !birthdayYear) {
+                    App.Plaza.toast('生日必须同时填写出生年份');
+                    this.setSaving(false);
+                    this.busy = false;
+                    return;
+                }
+
+                if (hasDate && (birthdayYear < 1990 || birthdayYear > 2020)) {
+                    App.Plaza.toast('出生年份需要在 1990–2020 之间');
+                    this.setSaving(false);
+                    this.busy = false;
+                    return;
+                }
+
+                if (hasDate && birthdayYear) {
+                    var probe = new Date(birthdayYear, d.birthdayMonth - 1, d.birthdayDay);
+                    if (probe.getMonth() !== d.birthdayMonth - 1 || probe.getDate() !== d.birthdayDay) {
+                        App.Plaza.toast('这个日期不存在，请检查月日');
+                        this.setSaving(false);
+                        this.busy = false;
+                        return;
+                    }
+                }
+
+                if (d.birthdayEnabled && !hasDate) {
+                    App.Plaza.toast('启用生日页前，请先填写完整生日（含年份）');
+                    this.setSaving(false);
+                    this.busy = false;
+                    return;
+                }
+
+                var birthday = hasDate
                     ? pad(d.birthdayMonth) + '-' + pad(d.birthdayDay)
                     : '';
 
-                var res = await App.Plaza.setBirthdayFor(st, birthday, d.birthdayVisible);
+                var res = await App.Plaza.setBirthdayFor(
+                    st, birthday, d.birthdayVisible, hasDate ? birthdayYear : 0);
 
                 if (!res.ok) {
                     var msg = '保存生日失败';
@@ -970,6 +1075,17 @@ window.App = window.App || {};
                     this.setSaving(false);
                     this.busy = false;
                     return;
+                }
+
+                // 生日页开关和主题由寿星本人控制；管理员改资料时不动这两项。
+                if (this.isSelf() && App.Birthday) {
+                    var feature = await App.Birthday.setStudentFeature(
+                        st, d.birthdayEnabled, d.birthdayThemeId);
+                    if (!feature.ok) {
+                        App.Plaza.toast(feature.reason === 'nobirthday'
+                            ? '启用生日页前，请先填写完整生日'
+                            : '生日已保存，但生日页开关未能保存');
+                    }
                 }
 
                 App.Plaza.save();

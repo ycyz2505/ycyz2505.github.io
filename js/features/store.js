@@ -73,7 +73,12 @@ window.App.Store = {
             paletteThemeColor: '#8bc34a',
 
             // 各联网金句 API 的相对权重（0 表示停用；缺省时用代码里的默认值）
-            phraseApiWeights: {}
+            phraseApiWeights: {},
+
+            // 生日祝福
+            birthdayGreetingSwitch: false,
+            classBirthYearEarly: 2009,
+            classBirthYearLate: 2010
         },
 
         // 座位表：见 modal_seating.js
@@ -92,6 +97,13 @@ window.App.Store = {
         seatmapSchemes: { version: 1, schemes: [] },
         seatmapHistory: { version: 1, items: [] },
         seatmapAudit: { version: 1, items: [] },
+
+        // 生日祝福：见 birthday.js
+        birthdayProfiles: { version: 1, profiles: {} },
+        birthdayEvents: { version: 1, events: {} },
+        birthdayMessages: { version: 1, items: [] },
+        birthdayPhotos: { version: 1, items: [] },
+        birthdayAudit: { version: 1, items: [] },
 
         // 背景壁纸：见 wallpaper.js（内置节气图或上传的压缩图片）
         // rotation 保存文件夹壁纸轮换的开关、间隔与当前序号；图片文件本身在 IndexedDB

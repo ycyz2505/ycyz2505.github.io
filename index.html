@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="css/plaza.css">
     <link rel="stylesheet" href="css/pain_wall.css">
     <link rel="stylesheet" href="css/seat_swap.css">
+    <link rel="stylesheet" href="css/birthday.css">
 </head>
 <body>
     <div id="serviceBanner">
@@ -24,6 +25,7 @@
         <header>
             <nav class="navbar">
                 <div class="brand">杨村一中&nbsp;高二（22）班</div>
+                <button type="button" class="birthday-greeting" id="birthdayGreeting" hidden></button>
             </nav>
         </header>
 
@@ -126,8 +128,7 @@
                             <span class="settings-tab-icon">👥</span>
                             <span class="settings-tab-text">管理员</span>
                         </button>
-                        <!-- 痛墙入口暂时隐藏：功能已实现，确认开放时移除这里的 hidden 即可 -->
-                        <button type="button" class="settings-tab" data-page="more" hidden>
+                        <button type="button" class="settings-tab" data-page="more">
                             <span class="settings-tab-icon">🧩</span>
                             <span class="settings-tab-text">更多功能</span>
                         </button>
@@ -183,6 +184,12 @@
                                     <label class="switch">
                                         <span class="switch-text">主题色随时间渐变</span>
                                         <input type="checkbox" id="themeGradientSwitch" checked>
+                                        <span class="slider"></span>
+                                    </label>
+
+                                    <label class="switch">
+                                        <span class="switch-text">显示生日祝福语</span>
+                                        <input type="checkbox" id="birthdayGreetingSwitch">
                                         <span class="slider"></span>
                                     </label>
 
@@ -447,25 +454,43 @@
                             <div class="roster-body" id="rosterBody"></div>
                         </section>
 
-                        <!-- 8. 更多功能（入口暂时隐藏） -->
-                        <section class="settings-page" data-page="more" hidden>
+                        <!-- 8. 更多功能 -->
+                        <section class="settings-page" data-page="more">
                             <div class="settings-body more-page">
                                 <div class="theme-page-header">
                                     <h4 class="theme-page-title">更多功能</h4>
-                                    <p class="theme-page-desc">后续的小功能会收在这里，不挤占主页面的操作栏。</p>
+                                    <p class="theme-page-desc">生日祝福、相册等班级小功能收在这里。</p>
                                 </div>
 
-                                <button type="button" class="settings-entry" id="painWallEntry">
+                                <button type="button" class="settings-entry" id="birthdayEntry" hidden>
+                                    <span class="settings-entry-icon">🎂</span>
+                                    <span class="settings-entry-info">
+                                        <span class="settings-entry-title">生日祝福</span>
+                                        <span class="settings-entry-desc" id="birthdayEntryDesc">今天没有生日</span>
+                                    </span>
+                                    <span class="settings-entry-arrow">›</span>
+                                </button>
+
+                                <button type="button" class="settings-entry" id="birthdayAlbumEntry">
+                                    <span class="settings-entry-icon">📷</span>
+                                    <span class="settings-entry-info">
+                                        <span class="settings-entry-title">生日相册</span>
+                                        <span class="settings-entry-desc">查看公开合照；寿星可以管理自己的照片</span>
+                                    </span>
+                                    <span class="settings-entry-arrow">›</span>
+                                </button>
+
+                                <button type="button" class="settings-entry" id="painWallEntry" hidden>
                                     <span class="settings-entry-icon">🖍</span>
                                     <span class="settings-entry-info">
                                         <span class="settings-entry-title">痛墙</span>
-                                        <span class="settings-entry-desc">全班共同手绘的匿名涂鸦墙，便签也只能手写</span>
+                                        <span class="settings-entry-desc">全班共同手绘的匿名涂鸦墙</span>
                                     </span>
                                     <span class="settings-entry-arrow">›</span>
                                 </button>
 
                                 <p class="more-page-note">
-                                    痛墙的数据保存在本地服务的 <b>data/painWall.json</b>，不上传网络。
+                                    生日数据和照片都保存在本地服务的 <b>data/</b> 目录，不上传网络。
                                 </p>
                             </div>
                         </section>
@@ -1420,6 +1445,21 @@
             </div>
         </div>
 
+        <!-- 生日祝福主页面 -->
+        <div class="settings-modal birthday-modal" id="birthdayModal">
+            <div class="settings-content birthday-page" id="birthdayPage"></div>
+        </div>
+
+        <!-- 生日相册 -->
+        <div class="settings-modal birthday-album-modal" id="birthdayAlbumModal">
+            <div class="settings-content" id="birthdayAlbumContent"></div>
+        </div>
+
+        <!-- 生日管理员面板 -->
+        <div class="settings-modal birthday-admin-modal" id="birthdayAdminModal">
+            <div class="settings-content" id="birthdayAdminContent"></div>
+        </div>
+
     </div>
 
     <script src="js/data/solarterms.js"></script>
@@ -1472,6 +1512,9 @@
     <script src="js/features/modal_space.js"></script>
     <script src="js/features/pain_wall.js"></script>
     <script src="js/features/seat_swap.js"></script>
+    <script src="js/features/birthday.js"></script>
+    <script src="js/features/birthday_album.js"></script>
+    <script src="js/features/birthday_admin.js"></script>
 
     <script>
         (function () {

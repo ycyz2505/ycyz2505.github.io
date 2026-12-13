@@ -434,6 +434,11 @@ window.App = window.App || {};
             var birthday = App.Plaza.birthdayVisibleTo(st, me)
                 ? App.Plaza.formatBirthday(App.Plaza.birthdayForDisplay(st))
                 : '';
+            if (birthday) {
+                var birthdayYear = App.Plaza.birthYearForDisplay(st) ||
+                    (App.Birthday ? App.Birthday.studentYear(st) : 0);
+                if (birthdayYear) birthday = birthdayYear + ' 年 ' + birthday;
+            }
 
             var sign = String(st.signature || '').trim();
             var intro = String(st.intro || '').trim();

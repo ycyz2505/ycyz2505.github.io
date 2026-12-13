@@ -288,6 +288,7 @@ window.App = window.App || {};
                     '<button type="button" class="plaza-btn small" data-act="import-seating">📄 从座位表导入</button>' +
                     '<button type="button" class="plaza-btn small" data-act="toggle-csv">📄 CSV 导入 / 导出</button>' +
                     '<button type="button" class="plaza-btn small" data-act="toggle-batch">🔑 批量生成密码</button>' +
+                    '<button type="button" class="plaza-btn small" data-act="birthday-admin">🎂 生日管理</button>' +
                     '<button type="button" class="plaza-btn small" data-act="toggle-api">🎚 金句 API 比例</button>' +
                     '<button type="button" class="plaza-btn small" data-act="change-admin">🔐 改管理员密码</button>' +
                 '</div>' +
@@ -533,6 +534,7 @@ window.App = window.App || {};
                 }
 
                 case 'change-admin': this.changeAdminPassword(); break;
+                case 'birthday-admin': App.BirthdayAdmin?.open(); break;
 
                 case 'edit-student':
                     // 关掉设置面板，打开这位同学的空间（管理员视图，能看能改）

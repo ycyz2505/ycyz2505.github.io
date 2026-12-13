@@ -90,6 +90,8 @@ window.App = window.App || {};
         // studentId → 解密出来的生日明文（"MM-DD"）
         // 退出登录 / 锁上管理员时清空
         secretCache: {},
+        // studentId → 解密出来的出生年份
+        secretYearCache: {},
 
         _listeners: [],
         _inited: false,
@@ -248,6 +250,9 @@ window.App = window.App || {};
                 nickname: String(src.nickname || '').trim(),
                 birthdayVisible: src.birthdayVisible !== false,
                 birthday: '',
+                birthYear: 0,
+                birthdayThemeId: 'default',
+                birthdayFeatureEnabled: src.birthdayVisible !== false,
                 signature: '',
                 intro: '',
 
@@ -541,6 +546,38 @@ window.App = window.App || {};
             delete this._fails[studentId];
         },
 
+        // 只验证某个学生的广场密码，不创建登录态。
+        // 用于生日留言/相册等需要“证明我是谁”的一次性操作。
+        async verifyStudentPassword(studentId, input) {
+            var st = this.getById(studentId);
+            if (!st) return { ok: false, reason: 'notfound' };
+            if (!st.verifyKey) return { ok: false, reason: 'nopwd' };
+            if (this.isLocked(st.id)) return { ok: false, reason: 'locked' };
+
+            var pwd = String(input == null ? '' : input).trim();
+            if (!pwd) return { ok: false, reason: 'empty' };
+
+            var cred;
+            try {
+                cred = await App.PlazaCrypto.verifyInput(pwd, {
+                    pwdSalt: st.pwdSalt,
+                    pwdIters: st.pwdIters,
+                    verifyKey: st.verifyKey,
+                    pwdLen: st.pwdLen
+                });
+            } catch (e) {
+                return { ok: false, reason: 'error' };
+            }
+
+            if (!cred) {
+                this._noteFail(st.id);
+                return { ok: false, reason: 'bad', locked: this.isLocked(st.id) };
+            }
+
+            this._clearFail(st.id);
+            return { ok: true };
+        },
+
         async login(studentId, input) {
             var st = this.getById(studentId);
             if (!st) return { ok: false, reason: 'notfound' };
@@ -666,6 +703,7 @@ window.App = window.App || {};
 
             st.secretOrphaned = false;
             this.secretCache[st.id] = String(obj.birthday || '');
+            this.secretYearCache[st.id] = Number(obj.birthYear) || 0;
             return this.secretCache[st.id];
         },
 
@@ -678,6 +716,16 @@ window.App = window.App || {};
             }
 
             return st.birthday || '';
+        },
+
+        birthYearForDisplay(st) {
+            if (!st) return 0;
+
+            if (Object.prototype.hasOwnProperty.call(this.secretYearCache, st.id)) {
+                return Number(this.secretYearCache[st.id]) || 0;
+            }
+
+            return Number(st.birthYear) || 0;
         },
 
         // 这个人现在能不能看到自己的生日（解不开时给个提示）
@@ -714,19 +762,22 @@ window.App = window.App || {};
         // 关掉展示时：随机生成一把 DEK，用它加密内容，
         // 再用本人密码的密钥包一份 own、用管理员公钥包一份 adm。
         // 返回 { ok, reason }
-        async setBirthdayFor(st, mmdd, visible) {
+        async setBirthdayFor(st, mmdd, visible, birthYear) {
             if (!st) return { ok: false, reason: 'notfound' };
 
             var me = this.me();
             var isSelf = me && me.id === st.id;
             var value = String(mmdd || '').trim();
+            var year = Number(birthYear) || 0;
 
             if (visible) {
                 st.birthday = value;
                 st.birthdayVisible = true;
+                st.birthYear = year;
                 st.secret = null;
                 st.secretOrphaned = false;
                 this.secretCache[st.id] = value;
+                this.secretYearCache[st.id] = year;
                 this.save();
                 return { ok: true };
             }
@@ -756,11 +807,13 @@ window.App = window.App || {};
                         }
                     }
 
-                    st.secret.data = await App.PlazaCrypto.encrypt({ birthday: value }, dataKey);
+                    st.secret.data = await App.PlazaCrypto.encrypt({ birthday: value, birthYear: year }, dataKey);
                     st.birthday = '';
+                    st.birthYear = 0;
                     st.birthdayVisible = false;
                     st.secretOrphaned = false;
                     this.secretCache[st.id] = value;
+                    this.secretYearCache[st.id] = year;
                     this.save();
                     return { ok: true };
                 }
@@ -796,15 +849,17 @@ window.App = window.App || {};
             if (!admWrapped) return { ok: false, reason: 'nocrypto' };
 
             st.secret = {
-                data: await App.PlazaCrypto.encrypt({ birthday: value }, dek),
+                data: await App.PlazaCrypto.encrypt({ birthday: value, birthYear: year }, dek),
                 own: await this._wrapDataKey(dekB64, ownKey),
                 adm: admWrapped
             };
 
             st.birthday = '';
+            st.birthYear = 0;
             st.birthdayVisible = false;
             st.secretOrphaned = false;
             this.secretCache[st.id] = value;
+            this.secretYearCache[st.id] = year;
 
             this.save();
             return { ok: true };
@@ -1025,6 +1080,7 @@ window.App = window.App || {};
 
             // 管理员解出来的那些明文不能留着
             this.secretCache = {};
+            this.secretYearCache = {};
             var me = this.me();
             if (me) this.warmSecrets();
         },
@@ -1169,6 +1225,11 @@ window.App = window.App || {};
 
                 st.gender = st.gender === 'male' || st.gender === 'female' ? st.gender : '';
                 st.birthdayVisible = st.birthdayVisible !== false;
+                st.birthYear = Number(st.birthYear) || 0;
+                st.birthdayThemeId = String(st.birthdayThemeId || 'default');
+                st.birthdayFeatureEnabled = typeof st.birthdayFeatureEnabled === 'boolean'
+                    ? st.birthdayFeatureEnabled
+                    : st.birthdayVisible;
                 st.archived = st.archived === true;
                 st.secretOrphaned = st.secretOrphaned === true;
 

@@ -1,0 +1,1825 @@
+/* ============================================================
+   birthday.css
+   默认主题：晚自习后的黑板生日会
+   黑板、粉笔、旧照片、手写便签；不依赖任何学科/运动特征元素。
+   ============================================================ */
+
+.navbar .birthday-greeting {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 244, 214, .55);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 250, 230, .5), transparent 42%),
+        linear-gradient(135deg, #f4cd72, #e9a45b);
+    color: #2b2114;
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 8px 18px 8px 15px;
+    border-radius: 3px 14px 14px 3px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .18), 0 0 22px rgba(242, 193, 78, .22);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.navbar .birthday-greeting::before {
+    content: "🕯";
+    margin-right: 7px;
+    font-size: 15px;
+}
+
+.navbar .birthday-greeting:hover {
+    transform: translateY(-50%) rotate(-1deg) scale(1.03);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, .18), 0 0 30px rgba(242, 193, 78, .34);
+}
+
+.birthday-modal,
+.birthday-album-modal,
+.birthday-admin-modal {
+    background:
+        radial-gradient(circle at 22% 12%, rgba(242, 193, 78, .08), transparent 38%),
+        rgba(4, 12, 9, .78);
+    backdrop-filter: blur(7px);
+}
+
+.birthday-modal .settings-content,
+.birthday-album-modal .settings-content,
+.birthday-admin-modal .settings-content {
+    width: min(1560px, 95vw);
+    height: min(940px, 94vh);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #0f2a22;
+}
+
+/* ---------------- 黑板 ---------------- */
+
+.bd-shell {
+    --bd-board: #102a22;
+    --bd-board-deep: #091c16;
+    --bd-chalk: #f6f1e4;
+    --bd-chalk-dim: #b9c8bd;
+    --bd-amber: #f2c14e;
+    --bd-coral: #e8877a;
+    --bd-mint: #8fd5b6;
+    --bd-blue: #8fb8d8;
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 34px 46px 46px;
+    color: var(--bd-chalk);
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background:
+        radial-gradient(ellipse at 18% 4%, rgba(246, 241, 228, .055), transparent 46%),
+        radial-gradient(ellipse at 82% 90%, rgba(143, 213, 182, .035), transparent 45%),
+        repeating-linear-gradient(91deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 5px),
+        linear-gradient(160deg, #14352a 0%, #0d251e 58%, #081b15 100%);
+    box-shadow:
+        inset 0 0 0 1px rgba(246, 241, 228, .14),
+        inset 0 0 90px rgba(0, 0, 0, .32);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 228, .24) transparent;
+}
+
+.bd-shell::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    pointer-events: none;
+    border: 1px solid rgba(246, 241, 228, .055);
+}
+
+.bd-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(246, 241, 228, .24);
+    border-radius: 50%;
+    background: rgba(7, 19, 14, .4);
+    color: var(--bd-chalk);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .18s, transform .18s;
+}
+
+.bd-close:hover {
+    background: rgba(242, 193, 78, .16);
+    transform: rotate(8deg);
+}
+
+.bd-head {
+    position: relative;
+    padding-right: 70px;
+}
+
+.bd-kicker {
+    color: var(--bd-amber);
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: 18px;
+    letter-spacing: .13em;
+}
+
+.bd-kicker::after {
+    content: "";
+    display: inline-block;
+    width: 74px;
+    height: 1px;
+    margin-left: 14px;
+    vertical-align: middle;
+    background: repeating-linear-gradient(90deg, rgba(242, 193, 78, .7) 0 5px, transparent 5px 9px);
+}
+
+.bd-name {
+    margin: 7px 0 2px;
+    color: var(--bd-chalk);
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: clamp(54px, 5.2vw, 90px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .045em;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 0 24px rgba(246, 241, 228, .08);
+}
+
+.bd-name::after {
+    content: "";
+    display: block;
+    width: 68px;
+    height: 3px;
+    margin-top: 10px;
+    background: var(--bd-coral);
+    transform: rotate(-1.2deg);
+    opacity: .85;
+}
+
+.bd-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    color: var(--bd-chalk-dim);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 19px;
+}
+
+.bd-meta span {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    letter-spacing: .08em;
+    opacity: .74;
+}
+
+/* ---------------- 主体 ---------------- */
+
+.bd-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(340px, .82fr);
+    gap: 42px;
+    margin-top: 26px;
+    align-items: start;
+}
+
+.bd-cake-stage {
+    min-height: 430px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.bd-polaroid {
+    position: relative;
+    width: min(510px, 84%);
+    padding: 16px 16px 46px;
+    background: #eee6d3;
+    transform: rotate(-2deg);
+    box-shadow: 0 18px 34px rgba(0, 0, 0, .38), 0 2px 0 rgba(255, 255, 255, .2) inset;
+    transition: transform .3s ease;
+}
+
+.bd-cake-stage:hover .bd-polaroid {
+    transform: rotate(-.7deg) translateY(-3px);
+}
+
+.bd-polaroid::after {
+    content: "高二（22）班 · 生日留影";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 13px;
+    color: #655f52;
+    text-align: center;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 14px;
+    letter-spacing: .08em;
+}
+
+.bd-tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 108px;
+    height: 30px;
+    transform: translateX(-50%) rotate(2deg);
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 8px, transparent 8px 16px),
+        rgba(242, 193, 78, .5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16);
+    opacity: .9;
+}
+
+.bd-cake-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: saturate(.92) contrast(1.02);
+}
+
+.bd-cake-shade {
+    position: absolute;
+    inset: 16px 16px 46px;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% 18%, rgba(242, 193, 78, .14), transparent 42%),
+        linear-gradient(to top, rgba(25, 18, 10, .24), transparent 40%);
+    mix-blend-mode: multiply;
+}
+
+.bd-candles {
+    position: absolute;
+    top: 9%;
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.bd-candle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 38px;
+}
+
+.bd-candle b {
+    order: 2;
+    display: block;
+    width: 30px;
+    padding: 12px 0 9px;
+    border-radius: 3px 3px 1px 1px;
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 35%),
+        linear-gradient(#e8877a, #bd554b);
+    color: #fff8e7;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, .22);
+}
+
+.bd-flame {
+    order: 1;
+    width: 13px;
+    height: 22px;
+    margin-bottom: 2px;
+    border-radius: 50% 50% 46% 46% / 66% 66% 34% 34%;
+    background: radial-gradient(circle at 50% 72%, #fff8cf 0 18%, #ffd166 42%, #ef8f2f 78%, rgba(239, 143, 47, 0) 100%);
+    box-shadow: 0 0 16px 5px rgba(242, 193, 78, .5), 0 0 34px 12px rgba(242, 193, 78, .15);
+    transform-origin: 50% 100%;
+    animation: bd-flicker 1.5s ease-in-out infinite alternate;
+}
+
+.bd-candle:nth-child(2) .bd-flame { animation-delay: -.4s; }
+.bd-candle:nth-child(3) .bd-flame { animation-delay: -.9s; }
+
+@keyframes bd-flicker {
+    from { transform: rotate(-3deg) scaleY(.94); opacity: .88; }
+    to { transform: rotate(3deg) scaleY(1.06); opacity: 1; }
+}
+
+.bd-candles.is-blown .bd-flame {
+    animation: none;
+    opacity: 0;
+    transform: scale(.25);
+    box-shadow: none;
+    transition: opacity .3s, transform .4s;
+}
+
+.bd-candles.is-blown .bd-candle::after {
+    content: "";
+    position: absolute;
+    bottom: 38px;
+    width: 5px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(to top, rgba(246, 241, 228, .2), transparent);
+    filter: blur(2px);
+    animation: bd-smoke 2.2s ease-out forwards;
+}
+
+@keyframes bd-smoke {
+    from { opacity: .75; transform: translateY(0) scaleX(1); }
+    to { opacity: 0; transform: translateY(-26px) scaleX(2.4); }
+}
+
+.bd-cake-hint {
+    margin-top: 20px;
+    color: var(--bd-chalk-dim);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 18px;
+    letter-spacing: .08em;
+    border-bottom: 1px dashed rgba(246, 241, 228, .24);
+    padding-bottom: 3px;
+    transform: rotate(-.5deg);
+}
+
+/* ---------------- 右侧播放器 ---------------- */
+
+.bd-side {
+    border-left: 1px dashed rgba(246, 241, 228, .2);
+    padding-left: 30px;
+    min-width: 0;
+}
+
+.bd-player {
+    border-top: 1px solid rgba(246, 241, 228, .22);
+    border-bottom: 1px solid rgba(246, 241, 228, .22);
+    padding: 16px 0 14px;
+    background: linear-gradient(180deg, rgba(4, 14, 10, .2), rgba(4, 14, 10, .04));
+}
+
+.bd-player-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bd-player-title {
+    color: var(--bd-amber);
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 20px;
+    letter-spacing: .05em;
+}
+
+.bd-song-select,
+.bd-lyric-controls select {
+    min-width: 0;
+    max-width: 210px;
+    border: 1px solid rgba(246, 241, 228, .2);
+    border-radius: 2px;
+    background: #0b231b;
+    color: var(--bd-chalk);
+    padding: 6px 8px;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+}
+
+.bd-song-select:focus,
+.bd-lyric-controls select:focus {
+    outline: 2px solid rgba(242, 193, 78, .55);
+    outline-offset: 1px;
+}
+
+.bd-player-controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.bd-play {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(246, 241, 228, .5);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bd-chalk);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .16s, color .16s;
+}
+
+.bd-play:hover {
+    background: var(--bd-amber);
+    border-color: var(--bd-amber);
+    color: #2b2114;
+}
+
+.bd-time {
+    color: var(--bd-chalk-dim);
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    min-width: 32px;
+    text-align: center;
+}
+
+.bd-seek {
+    flex: 1;
+    min-width: 30px;
+}
+
+.bd-volume {
+    width: 62px;
+    flex: 0 0 62px;
+}
+
+.bd-seek,
+.bd-volume {
+    height: 4px;
+    accent-color: var(--bd-amber);
+    cursor: pointer;
+}
+
+.bd-lyrics {
+    margin-top: 10px;
+    height: 142px;
+    overflow: hidden;
+    color: var(--bd-chalk);
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+}
+
+.bd-lyrics-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.bd-lyric-current {
+    font-size: 28px;
+    line-height: 1.35;
+    text-shadow: 0 0 18px rgba(246, 241, 228, .12);
+}
+
+.bd-lyric-next {
+    color: rgba(246, 241, 228, .38);
+    font-size: 17px;
+}
+
+.bd-lyrics-scroll {
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 54px 4px;
+}
+
+.bd-lyrics-scroll::-webkit-scrollbar { display: none; }
+
+.bd-lyric-line {
+    padding: 4px 0;
+    color: rgba(246, 241, 228, .32);
+    font-size: 16px;
+    text-align: center;
+    transition: color .2s, font-size .2s;
+}
+
+.bd-lyric-line.active {
+    color: var(--bd-amber);
+    font-size: 21px;
+}
+
+.bd-lyrics-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    height: 100%;
+    padding-right: 4px;
+}
+
+.bd-lyric-card {
+    border-left: 2px solid rgba(246, 241, 228, .14);
+    padding: 4px 10px;
+    color: rgba(246, 241, 228, .4);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.bd-lyric-card.active {
+    border-left-color: var(--bd-coral);
+    color: var(--bd-chalk);
+    background: rgba(232, 135, 122, .08);
+}
+
+.bd-lyric-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(246, 241, 228, .32);
+    font-size: 15px;
+}
+
+.bd-lyric-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 6px;
+    color: rgba(246, 241, 228, .4);
+    font-size: 11px;
+}
+
+.bd-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.bd-action {
+    border: 1px solid rgba(246, 241, 228, .28);
+    border-radius: 2px;
+    background: rgba(246, 241, 228, .035);
+    color: var(--bd-chalk);
+    padding: 12px 8px;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s, transform .16s;
+}
+
+.bd-action:hover {
+    background: rgba(242, 193, 78, .12);
+    border-color: rgba(242, 193, 78, .6);
+    transform: translateY(-1px);
+}
+
+/* ---------------- 公开照片 ---------------- */
+
+.bd-public-photos {
+    margin-top: 20px;
+}
+
+.bd-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(246, 241, 228, .14);
+    padding-bottom: 6px;
+}
+
+.bd-section-head span {
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 18px;
+    color: var(--bd-chalk);
+    letter-spacing: .04em;
+}
+
+.bd-section-head button {
+    border: 0;
+    background: none;
+    color: var(--bd-amber);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.bd-section-head button:hover { text-decoration: underline; }
+
+.bd-photo-strip {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    min-height: 62px;
+    align-items: center;
+}
+
+.bd-photo {
+    width: 76px;
+    height: 58px;
+    border: 3px solid #eee6d3;
+    border-radius: 1px;
+    background: #0a1d17 center/cover no-repeat;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .28);
+    cursor: pointer;
+    transform: rotate(-1.5deg);
+    transition: transform .16s;
+}
+
+.bd-photo:nth-child(even) { transform: rotate(1.4deg); }
+.bd-photo:hover { transform: rotate(0) scale(1.07); }
+
+.bd-photo-empty {
+    color: rgba(246, 241, 228, .34);
+    font-size: 12px;
+}
+
+/* ---------------- 留言：黑板上的便签 ---------------- */
+
+.bd-message-board {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(246, 241, 228, .14);
+}
+
+.bd-message-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 18px;
+    margin-top: 18px;
+    align-items: start;
+}
+
+.bd-message {
+    position: relative;
+    min-height: 92px;
+    padding: 17px 15px 12px;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, .18), transparent 45%),
+        #f1e7ce;
+    color: #263a31;
+    box-shadow: 0 7px 13px rgba(0, 0, 0, .25);
+    transform: rotate(-1deg);
+}
+
+.bd-message:nth-child(2n) { transform: rotate(1.2deg); background-color: #f6ecd8; }
+.bd-message:nth-child(3n) { transform: rotate(-.4deg); background-color: #e8efdf; }
+.bd-message:nth-child(4n) { transform: rotate(1.8deg); background-color: #f1e2d0; }
+
+.bd-message::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border-width: 0 0 15px 15px;
+    border-style: solid;
+    border-color: transparent transparent rgba(0, 0, 0, .08) transparent;
+}
+
+.bd-message p {
+    margin: 0;
+    font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-size: 19px;
+    line-height: 1.55;
+    word-break: break-word;
+}
+
+.bd-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: #617066;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 10px;
+}
+
+.bd-message-meta time { margin-left: auto; opacity: .7; }
+
+.bd-message-del {
+    border: 0;
+    background: none;
+    color: #9b6a58;
+    font-size: 10px;
+    cursor: pointer;
+    padding: 0;
+    opacity: .5;
+}
+
+.bd-message-del:hover { opacity: 1; text-decoration: underline; }
+
+.bd-message-empty {
+    grid-column: 1 / -1;
+    padding: 26px;
+    border: 1px dashed rgba(246, 241, 228, .18);
+    color: rgba(246, 241, 228, .4);
+    text-align: center;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 17px;
+}
+
+/* ---------------- 吹蜡烛确认 ---------------- */
+
+.bd-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 9, .62);
+    backdrop-filter: blur(3px);
+}
+
+.bd-confirm[hidden] { display: none !important; }
+
+.bd-confirm-card {
+    width: min(390px, 90vw);
+    padding: 26px 28px 22px;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(242, 193, 78, .1), transparent 55%),
+        #102a22;
+    border: 1px solid rgba(242, 193, 78, .5);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, .5);
+    color: var(--bd-chalk);
+    text-align: center;
+}
+
+.bd-confirm-icon { font-size: 34px; }
+
+.bd-confirm-title {
+    margin-top: 4px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 26px;
+}
+
+.bd-confirm-card p {
+    margin: 12px 0 20px;
+    color: rgba(246, 241, 228, .68);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.bd-confirm-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.bd-confirm-actions button {
+    min-width: 105px;
+    border: 1px solid rgba(246, 241, 228, .28);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--bd-chalk);
+    padding: 9px 14px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.bd-confirm-actions .primary {
+    border-color: var(--bd-amber);
+    background: var(--bd-amber);
+    color: #2b2114;
+    font-weight: 700;
+}
+
+/* ---------------- 选择寿星 ---------------- */
+
+.bd-picker-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 9, .66);
+    backdrop-filter: blur(4px);
+}
+
+.bd-picker {
+    width: min(380px, 90vw);
+    padding: 22px;
+    background: #102a22;
+    border: 1px solid rgba(246, 241, 228, .24);
+    color: var(--bd-chalk);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+}
+
+.bd-picker-title {
+    margin-bottom: 14px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 22px;
+    color: var(--bd-amber);
+}
+
+.bd-picker-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px dashed rgba(246, 241, 228, .16);
+    background: none;
+    color: var(--bd-chalk);
+    padding: 12px 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.bd-picker-item span { color: rgba(246, 241, 228, .5); font-size: 12px; }
+.bd-picker-item:hover { background: rgba(242, 193, 78, .1); }
+
+.bd-picker-close {
+    margin-top: 14px;
+    width: 100%;
+    border: 1px solid rgba(246, 241, 228, .25);
+    background: none;
+    color: var(--bd-chalk-dim);
+    padding: 8px;
+    cursor: pointer;
+}
+
+/* ---------------- 留言对话框 ---------------- */
+
+.bd-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100003;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 9, .68);
+    backdrop-filter: blur(4px);
+}
+
+.bd-dialog {
+    width: min(540px, 92vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: #102a22;
+    border: 1px solid rgba(242, 193, 78, .46);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    color: #f6f1e4;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+.bd-dialog-title {
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 26px;
+    color: #f2c14e;
+}
+
+.bd-dialog-text {
+    width: 100%;
+    min-height: 120px;
+    margin-top: 14px;
+    box-sizing: border-box;
+    resize: vertical;
+    border: 1px solid rgba(246, 241, 228, .22);
+    background: #0b231b;
+    color: #f6f1e4;
+    padding: 12px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.bd-dialog-text:focus { outline: 2px solid rgba(242, 193, 78, .45); outline-offset: 1px; }
+
+.bd-dialog-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0;
+    color: rgba(246, 241, 228, .7);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.bd-dialog-check input { accent-color: #f2c14e; }
+
+.bd-dialog-sign {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px dashed rgba(246, 241, 228, .18);
+}
+
+.bd-dialog-sign label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(246, 241, 228, .55);
+    font-size: 12px;
+}
+
+.bd-dialog-sign label:first-child,
+.bd-dialog-sign label:nth-child(2) {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.bd-dialog-sign select,
+.bd-dialog-sign input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(246, 241, 228, .2);
+    background: #0b231b;
+    color: #f6f1e4;
+    padding: 7px 8px;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+}
+
+.bd-dialog-note {
+    min-height: 18px;
+    margin-top: 8px;
+    color: #e8a08f;
+    font-size: 12px;
+}
+
+.bd-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.bd-dialog-actions button {
+    border: 1px solid rgba(246, 241, 228, .28);
+    background: transparent;
+    color: #f6f1e4;
+    padding: 8px 18px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.bd-dialog-actions .primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #2b2114;
+    font-weight: 700;
+}
+
+/* ---------------- 拍照 ---------------- */
+
+.bd-photo-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100004;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(circle at 50% 0, rgba(242, 193, 78, .08), transparent 42%),
+        #07130f;
+    color: #f6f1e4;
+    padding: 16px 22px 18px;
+    box-sizing: border-box;
+}
+
+.bd-photo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 22px;
+    color: #f2c14e;
+}
+
+.bd-photo-head button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(246, 241, 228, .25);
+    border-radius: 50%;
+    background: none;
+    color: #f6f1e4;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.bd-consent {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 9, .78);
+}
+
+.bd-consent[hidden] { display: none !important; }
+
+.bd-consent-card {
+    width: min(440px, 91vw);
+    padding: 26px;
+    border: 1px solid rgba(242, 193, 78, .5);
+    background: #102a22;
+    text-align: center;
+}
+
+.bd-consent-title {
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 26px;
+    color: #f2c14e;
+}
+
+.bd-consent-card p {
+    color: rgba(246, 241, 228, .66);
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 12px 0 20px;
+}
+
+.bd-consent-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.bd-consent-actions button {
+    border: 1px solid rgba(246, 241, 228, .3);
+    background: none;
+    color: #f6f1e4;
+    padding: 9px 16px;
+    cursor: pointer;
+}
+
+.bd-consent-actions .primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #2b2114;
+    font-weight: 700;
+}
+
+.bd-photo-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 20px;
+}
+
+.bd-photo-body[hidden] { display: none !important; }
+
+.bd-camera-stage {
+    position: relative;
+    min-height: 0;
+    border: 1px solid rgba(246, 241, 228, .2);
+    background: #020604;
+    overflow: hidden;
+    container-type: size;
+}
+
+.bd-camera-stage video,
+.bd-camera-stage canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.bd-camera-stage canvas[hidden] { display: none; }
+
+.bd-sticker-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.bd-sticker {
+    position: absolute;
+    border: 0;
+    background: none;
+    padding: 0;
+    line-height: 1;
+    cursor: grab;
+    pointer-events: auto;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
+    touch-action: none;
+}
+
+.bd-sticker.selected {
+    outline: 2px dashed #f2c14e;
+    outline-offset: 5px;
+}
+
+.bd-photo-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.bd-sticker-panel {
+    border: 1px solid rgba(246, 241, 228, .16);
+    padding: 13px;
+}
+
+.bd-sticker-title {
+    margin-bottom: 10px;
+    color: rgba(246, 241, 228, .5);
+    font-size: 11px;
+}
+
+.bd-sticker-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bd-sticker-list button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(246, 241, 228, .14);
+    background: rgba(246, 241, 228, .05);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.bd-sticker-list button:hover { background: rgba(242, 193, 78, .14); }
+
+.bd-sticker-tools {
+    display: flex;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.bd-sticker-tools button {
+    flex: 1;
+    border: 1px solid rgba(246, 241, 228, .18);
+    background: none;
+    color: #f6f1e4;
+    padding: 6px 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.bd-photo-side .bd-dialog-check {
+    margin: 0;
+    padding: 8px 0;
+}
+
+.bd-photo-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bd-photo-actions button {
+    flex: 1;
+    min-width: 80px;
+    border: 1px solid rgba(246, 241, 228, .28);
+    background: transparent;
+    color: #f6f1e4;
+    padding: 11px 8px;
+    cursor: pointer;
+}
+
+.bd-photo-actions .primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #2b2114;
+    font-weight: 700;
+}
+
+.bd-photo-actions [hidden] { display: none !important; }
+
+.bd-photo-note {
+    color: rgba(246, 241, 228, .34);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.bd-photo-status {
+    min-height: 20px;
+    padding-top: 8px;
+    color: #f2c14e;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ---------------- 图片查看 / 提示 ---------------- */
+
+.bd-photo-view {
+    position: fixed;
+    inset: 0;
+    z-index: 100005;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .86);
+    cursor: zoom-out;
+}
+
+.bd-photo-view img {
+    max-width: 92vw;
+    max-height: 91vh;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+}
+
+.bd-photo-view button {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .3);
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.bd-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 38px;
+    z-index: 100006;
+    transform: translateX(-50%);
+    background: #102a22;
+    border: 1px solid rgba(242, 193, 78, .5);
+    color: #f6f1e4;
+    padding: 10px 18px;
+    font-size: 13px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+}
+
+.bd-toast.error { border-color: rgba(232, 135, 122, .7); color: #f3c1b5; }
+
+/* ---------------- 相册 ---------------- */
+
+.bd-album {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(ellipse at 20% 0, rgba(242, 193, 78, .06), transparent 44%),
+        #0d251e;
+    color: #f6f1e4;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+.bd-album-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 28px 14px;
+}
+
+.bd-album-kicker {
+    color: #f2c14e;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 16px;
+    letter-spacing: .12em;
+}
+
+.bd-album-head h2 {
+    margin: 2px 0 0;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.bd-album-close,
+.bd-admin-close {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(246, 241, 228, .25);
+    border-radius: 50%;
+    background: none;
+    color: #f6f1e4;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.bd-album-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 28px;
+    border-bottom: 1px solid rgba(246, 241, 228, .16);
+}
+
+.bd-album-tabs button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: rgba(246, 241, 228, .5);
+    padding: 10px 17px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.bd-album-tabs button.active {
+    color: #f2c14e;
+    border-bottom-color: #f2c14e;
+}
+
+.bd-album-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 28px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 228, .24) transparent;
+}
+
+.bd-album-group { margin-bottom: 26px; }
+
+.bd-album-group h3 {
+    margin: 0 0 10px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 23px;
+    font-weight: 400;
+    color: rgba(246, 241, 228, .82);
+}
+
+.bd-album-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.bd-album-card {
+    margin: 0;
+    background: #f0e7d4;
+    color: #2b332d;
+    padding: 8px 8px 6px;
+    box-shadow: 0 7px 16px rgba(0, 0, 0, .26);
+    transform: rotate(-.6deg);
+}
+
+.bd-album-card:nth-child(even) { transform: rotate(.7deg); }
+
+.bd-album-img {
+    aspect-ratio: 4 / 3;
+    background: #142a22 center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, .45);
+    font-size: 12px;
+    cursor: zoom-in;
+}
+
+.bd-album-card figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 2px 2px;
+    font-size: 11px;
+}
+
+.bd-album-badge {
+    flex: 0 0 auto;
+    padding: 2px 5px;
+    font-size: 9px;
+}
+
+.bd-album-badge.public { background: #dce9d4; color: #386044; }
+.bd-album-badge.private { background: #e9ddd0; color: #7a5a48; }
+
+.bd-album-manage {
+    display: flex;
+    gap: 3px;
+    border-top: 1px solid rgba(43, 51, 45, .12);
+    margin-top: 4px;
+    padding-top: 5px;
+}
+
+.bd-album-manage button {
+    flex: 1;
+    border: 0;
+    background: none;
+    color: #4b5c50;
+    padding: 4px 1px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.bd-album-manage button:hover { background: rgba(43, 51, 45, .07); }
+.bd-album-manage .danger { color: #9d5549; }
+
+.bd-album-empty {
+    padding: 70px 20px;
+    border: 1px dashed rgba(246, 241, 228, .2);
+    color: rgba(246, 241, 228, .42);
+    text-align: center;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 19px;
+    line-height: 1.8;
+}
+
+.bd-album-verify {
+    max-width: 440px;
+    margin: 34px auto;
+    padding: 24px;
+    border: 1px solid rgba(246, 241, 228, .18);
+    background: rgba(0, 0, 0, .16);
+}
+
+.bd-album-verify p {
+    color: rgba(246, 241, 228, .58);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.bd-album-form { display: grid; gap: 12px; margin-top: 16px; }
+
+.bd-album-form label {
+    display: grid;
+    gap: 5px;
+    color: rgba(246, 241, 228, .5);
+    font-size: 12px;
+}
+
+.bd-album-form select,
+.bd-album-form input {
+    border: 1px solid rgba(246, 241, 228, .22);
+    background: #0a2119;
+    color: #f6f1e4;
+    padding: 8px;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+.bd-album-form-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.bd-album-form button {
+    border: 1px solid rgba(246, 241, 228, .26);
+    background: none;
+    color: #f6f1e4;
+    padding: 9px 15px;
+    cursor: pointer;
+}
+
+.bd-album-form .primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #2b2114;
+    font-weight: 700;
+}
+
+.bd-album-note {
+    min-height: 18px;
+    margin-top: 10px;
+    color: #e8a08f;
+    font-size: 12px;
+}
+
+.bd-album-owner-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid rgba(246, 241, 228, .12);
+    color: rgba(246, 241, 228, .62);
+    font-size: 13px;
+}
+
+.bd-album-owner-head button {
+    border: 1px solid rgba(246, 241, 228, .2);
+    background: none;
+    color: rgba(246, 241, 228, .6);
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+/* ---------------- 管理员面板 ---------------- */
+
+.bd-admin {
+    height: 100%;
+    overflow-y: auto;
+    padding: 24px 28px 40px;
+    background:
+        radial-gradient(ellipse at 85% 0, rgba(242, 193, 78, .055), transparent 45%),
+        #0d251e;
+    color: #f6f1e4;
+    font-family: "Microsoft YaHei", sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 228, .24) transparent;
+}
+
+.bd-admin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.bd-admin-kicker {
+    color: #f2c14e;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 16px;
+    letter-spacing: .12em;
+}
+
+.bd-admin-head h2 {
+    margin: 2px 0 0;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 38px;
+}
+
+.bd-admin-section {
+    margin-bottom: 24px;
+    padding: 18px 20px;
+    border: 1px solid rgba(246, 241, 228, .14);
+    background: rgba(0, 0, 0, .11);
+}
+
+.bd-admin-section h3 {
+    margin: 0 0 8px;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 23px;
+    font-weight: 400;
+    color: #f2c14e;
+}
+
+.bd-admin-hint {
+    margin: 0 0 14px;
+    color: rgba(246, 241, 228, .44);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.bd-admin-years {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bd-admin-years label,
+.bd-admin-yearline label {
+    display: grid;
+    gap: 5px;
+    color: rgba(246, 241, 228, .5);
+    font-size: 12px;
+}
+
+.bd-admin-years input,
+.bd-admin-yearline select {
+    width: 110px;
+    border: 1px solid rgba(246, 241, 228, .22);
+    background: #0a2119;
+    color: #f6f1e4;
+    padding: 8px;
+}
+
+.bd-admin button {
+    cursor: pointer;
+}
+
+.bd-admin-years button,
+.bd-admin-tools button,
+.bd-admin-csv-actions button,
+.bd-admin-event button {
+    border: 1px solid rgba(246, 241, 228, .24);
+    background: none;
+    color: #f6f1e4;
+    padding: 8px 13px;
+    font-size: 12px;
+}
+
+.bd-admin button.primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #2b2114;
+    font-weight: 700;
+}
+
+.bd-admin-tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.bd-admin-tools input[type="search"] {
+    flex: 1;
+    min-width: 150px;
+    border: 1px solid rgba(246, 241, 228, .22);
+    background: #0a2119;
+    color: #f6f1e4;
+    padding: 8px 10px;
+}
+
+.bd-admin-csv {
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px dashed rgba(246, 241, 228, .18);
+}
+
+.bd-admin-csv textarea {
+    width: 100%;
+    min-height: 130px;
+    box-sizing: border-box;
+    border: 1px solid rgba(246, 241, 228, .18);
+    background: #081d16;
+    color: #f6f1e4;
+    padding: 9px;
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+    resize: vertical;
+}
+
+.bd-admin-csv-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.bd-admin-table-wrap {
+    max-height: 430px;
+    overflow: auto;
+    border: 1px solid rgba(246, 241, 228, .12);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 228, .24) transparent;
+}
+
+.bd-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.bd-admin-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #14352a;
+    color: rgba(246, 241, 228, .58);
+    text-align: left;
+    font-weight: 400;
+    padding: 8px 10px;
+}
+
+.bd-admin-table td {
+    border-top: 1px solid rgba(246, 241, 228, .08);
+    padding: 7px 10px;
+}
+
+.bd-admin-table td:first-child { min-width: 130px; }
+.bd-admin-table td small {
+    margin-left: 7px;
+    color: rgba(246, 241, 228, .36);
+    font-size: 10px;
+}
+
+.bd-admin-table input[type="date"] {
+    border: 1px solid rgba(246, 241, 228, .18);
+    background: #0a2119;
+    color: #f6f1e4;
+    padding: 5px 7px;
+    color-scheme: dark;
+}
+
+.bd-admin-locked {
+    color: rgba(246, 241, 228, .36);
+    font-size: 11px;
+}
+
+.bd-admin-status {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 10px;
+}
+
+.bd-admin-status.ok { background: rgba(143, 213, 182, .12); color: #a9dec3; }
+.bd-admin-status.empty { background: rgba(232, 135, 122, .12); color: #e7b4aa; }
+.bd-admin-status.hidden { background: rgba(143, 184, 216, .1); color: #b8cfe2; }
+
+.bd-admin-event-list {
+    display: grid;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.bd-admin-event {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) auto minmax(150px, auto);
+    gap: 14px;
+    align-items: center;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(246, 241, 228, .08);
+}
+
+.bd-admin-event-main strong { font-size: 14px; font-weight: 500; }
+.bd-admin-event-main span {
+    display: block;
+    margin-top: 3px;
+    color: rgba(246, 241, 228, .38);
+    font-size: 10px;
+}
+
+.bd-admin-event-date { display: flex; align-items: flex-end; gap: 6px; }
+.bd-admin-event-date label {
+    display: grid;
+    gap: 3px;
+    color: rgba(246, 241, 228, .4);
+    font-size: 10px;
+}
+
+.bd-admin-event-date input {
+    border: 1px solid rgba(246, 241, 228, .18);
+    background: #0a2119;
+    color: #f6f1e4;
+    padding: 4px 6px;
+    color-scheme: dark;
+}
+
+.bd-admin-event-candle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.bd-admin-event-candle .lit { color: #f2c14e; }
+.bd-admin-event-candle .blown { color: rgba(246, 241, 228, .4); }
+
+.bd-admin-event-candle button {
+    border: 1px solid rgba(232, 135, 122, .4);
+    background: none;
+    color: #e8a08f;
+    padding: 4px 8px;
+    font-size: 10px;
+}
+
+.bd-admin-audit { display: grid; gap: 4px; }
+
+.bd-admin-audit-row {
+    display: grid;
+    grid-template-columns: 150px 100px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(246, 241, 228, .08);
+    color: rgba(246, 241, 228, .55);
+    font-size: 11px;
+}
+
+.bd-admin-audit-row time { color: rgba(246, 241, 228, .35); font-family: "Consolas", monospace; }
+.bd-admin-audit-row span:nth-child(2) { color: #f2c14e; }
+.bd-admin-empty { color: rgba(246, 241, 228, .35); font-size: 12px; padding: 16px 0; }
+.bd-admin-note { min-height: 18px; margin-top: 8px; color: #e8a08f; font-size: 12px; }
+
+/* ---------------- 响应式 ---------------- */
+
+@media (max-width: 1180px) {
+    .bd-main { grid-template-columns: 1fr; gap: 28px; }
+    .bd-side { border-left: 0; border-top: 1px dashed rgba(246, 241, 228, .2); padding-left: 0; padding-top: 22px; }
+    .bd-message-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bd-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bd-photo-body { grid-template-columns: 1fr; }
+    .bd-photo-side { overflow: visible; }
+}
+
+@media (max-width: 820px) {
+    .bd-shell { padding: 24px 20px 30px; }
+    .bd-name { font-size: 46px; }
+    .bd-message-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bd-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bd-admin-event { grid-template-columns: 1fr; gap: 7px; }
+    .bd-admin-audit-row { grid-template-columns: 120px 80px 1fr; }
+    .bd-photo-overlay { padding: 10px; }
+    .bd-photo-body { display: flex; flex-direction: column; overflow-y: auto; }
+    .bd-camera-stage { min-height: 280px; }
+    .navbar .birthday-greeting { font-size: 13px; padding: 6px 12px; }
+}
+
+@media (max-width: 560px) {
+    .bd-message-list { grid-template-columns: 1fr; }
+    .bd-album-grid { grid-template-columns: 1fr; }
+    .bd-main { gap: 20px; }
+    .bd-polaroid { width: 94%; }
+    .bd-candles { top: 5%; }
+    .bd-actions { grid-template-columns: 1fr; }
+    .bd-admin { padding: 16px 12px 28px; }
+    .bd-album-head, .bd-album-body, .bd-album-tabs { padding-left: 14px; padding-right: 14px; }
+    .navbar .birthday-greeting { max-width: 66vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bd-flame,
+    .bd-candles.is-blown .bd-candle::after {
+        animation: none;
+    }
+    .bd-polaroid,
+    .bd-photo,
+    .bd-action,
+    .bd-close,
+    .navbar .birthday-greeting {
+        transition: none;
+    }
+}
+
+/* 个人空间里的生日扩展 */
+.space-birthday-theme-label{display:flex;align-items:center;gap:7px;color:var(--theme-text);font-size:12px}
+.space-birthday-theme-label .plaza-input{width:auto;min-width:150px}
+.space-birthday-feature-note{display:block;margin-top:8px;color:var(--theme-muted);font-size:12px}
+#spaceBirthdayYear{width:104px}
+
+/* 全局把 checkbox 隐藏给自定义开关用了；生日弹窗里的普通勾选框要显形 */
+.bd-dialog-check input[type="checkbox"]{position:static;opacity:1;width:16px;height:16px;accent-color:#f2c14e;cursor:pointer;flex:0 0 16px}
