@@ -23,6 +23,11 @@ window.App = window.App || {};
             id: 'football',
             name: '足球 · 绿茵看台',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'badminton',
+            name: '羽毛球 · 羽你同庆',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
@@ -375,7 +380,7 @@ window.App = window.App || {};
                     event.celebrateDate = actualDate;
                     changed = true;
                 }
-                if (!event.themeId) { event.themeId = profile.themeId || 'default'; changed = true; }
+                if (event.themeId !== (profile.themeId || 'default')) { event.themeId = profile.themeId || 'default'; changed = true; }
                 if (changed) this.saveEvents(data.events);
             }
             return event;
@@ -828,7 +833,7 @@ window.App = window.App || {};
             var messages = this.messagesFor(event.id);
             var photos = this.photosFor(event.id, true).slice(0, 6);
             var themeInfo = THEMES.find(function (item) {
-                return item.id === (event.themeId || found.profile.themeId || 'default');
+                return item.id === (found.profile.themeId || event.themeId || 'default');
             }) || THEMES[0];
             var theme = themeInfo.id;
             var cake = themeInfo.cake || 'images/birthday/default/cake.jpg';
