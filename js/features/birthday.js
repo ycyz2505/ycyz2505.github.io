@@ -68,6 +68,11 @@ window.App = window.App || {};
             id: 'art',
             name: '美术 · 画室里的生日',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'sakura',
+            name: '樱花 · 花见',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
