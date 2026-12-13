@@ -69,7 +69,11 @@ window.App = window.App || {};
                 loginClose: 'closePlazaLogin',
                 loginSearch: 'plazaLoginSearch',
                 loginSelect: 'plazaLoginSelect',
+                loginRoster: 'plazaLoginRoster',
+                loginSelected: 'plazaLoginSelected',
+                loginCount: 'plazaLoginCount',
                 loginPassword: 'plazaLoginPassword',
+                loginTogglePwd: 'plazaLoginTogglePwd',
                 loginNote: 'plazaLoginNote',
                 loginSubmit: 'plazaLoginSubmit',
                 loginCancel: 'plazaLoginCancel',
@@ -126,6 +130,12 @@ window.App = window.App || {};
                 self.refresh();
             });
 
+            // 设置 → 更多功能里的广场入口
+            document.getElementById('plazaEntry')?.addEventListener('click', function () {
+                document.getElementById('settingsModal')?.classList.remove('active');
+                self.open();
+            });
+
             // 关闭广场：如果个人空间还开着就不退登，等空间也关掉才退
             this.el.close?.addEventListener('click', function () {
                 setTimeout(function () { self.checkSessionAlive(); }, 0);
@@ -139,6 +149,29 @@ window.App = window.App || {};
 
             this.el.loginSelect?.addEventListener('change', function () {
                 self.selectLoginTarget(self.el.loginSelect.value);
+            });
+
+            this.el.loginRoster?.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-login-id]');
+                if (!btn || btn.disabled) return;
+                self.selectLoginTarget(btn.dataset.loginId);
+            });
+
+            this.el.loginSelected?.addEventListener('click', function (e) {
+                if (!e.target.closest('[data-login-change]')) return;
+                self.el.loginSearch?.focus();
+                self.el.loginSearch?.select?.();
+                self.el.loginRoster?.scrollTo?.({ top: 0, behavior: 'smooth' });
+            });
+
+            this.el.loginTogglePwd?.addEventListener('click', function () {
+                var input = self.el.loginPassword;
+                if (!input) return;
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                this.textContent = show ? '隐藏' : '显示';
+                this.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+                input.focus();
             });
 
             // 数字小键盘：和座位表一样，键盘操作全程不聚焦输入框
@@ -763,7 +796,11 @@ window.App = window.App || {};
             this._caret = 0;
 
             if (this.el.loginSearch) this.el.loginSearch.value = '';
-            if (this.el.loginPassword) this.el.loginPassword.value = '';
+            if (this.el.loginPassword) {
+                this.el.loginPassword.value = '';
+                this.el.loginPassword.type = 'password';
+            }
+            if (this.el.loginTogglePwd) this.el.loginTogglePwd.textContent = '显示';
             if (this.el.loginNote) {
                 this.el.loginNote.style.display = 'none';
                 this.el.loginNote.textContent = '';
@@ -775,6 +812,7 @@ window.App = window.App || {};
 
             this.buildKeypad();
             this.renderLoginOptions();
+            this.renderLoginSelected(null);
             modal.classList.add('active');
 
             setTimeout(() => this.el.loginSearch?.focus(), 60);
@@ -784,7 +822,11 @@ window.App = window.App || {};
             this.el.loginModal?.classList.remove('active');
             this._loginTarget = null;
             this._caret = 0;
-            if (this.el.loginPassword) this.el.loginPassword.value = '';
+            if (this.el.loginPassword) {
+                this.el.loginPassword.value = '';
+                this.el.loginPassword.type = 'password';
+            }
+            if (this.el.loginTogglePwd) this.el.loginTogglePwd.textContent = '显示';
         },
 
         // 下拉框里的一项：昵称 · 真实姓名（学号）
@@ -802,7 +844,8 @@ window.App = window.App || {};
 
         renderLoginOptions() {
             var sel = this.el.loginSelect;
-            if (!sel) return;
+            var roster = this.el.loginRoster;
+            if (!sel && !roster) return;
 
             var esc = App.Plaza.escape;
             var q = String(this.el.loginSearch?.value || '').trim();
@@ -816,26 +859,84 @@ window.App = window.App || {};
                 'default'
             );
 
-            var html = '<option value="">' +
-                (q && !list.length ? '没有匹配的同学' : '请选择你自己…') + '</option>';
+            if (sel) {
+                var html = '<option value="">' +
+                    (q && !list.length ? '没有匹配的同学' : '请选择你自己…') + '</option>';
 
-            html += list.map(function (st) {
-                return '<option value="' + esc(st.id) + '"' +
-                    (st.verifyKey ? '' : ' disabled') +
-                    (st.id === keep ? ' selected' : '') + '>' +
-                    esc(self._optionLabel(st)) + '</option>';
-            }).join('');
+                html += list.map(function (st) {
+                    return '<option value="' + esc(st.id) + '"' +
+                        (st.verifyKey ? '' : ' disabled') +
+                        (st.id === keep ? ' selected' : '') + '>' +
+                        esc(self._optionLabel(st)) + '</option>';
+                }).join('');
 
-            sel.innerHTML = html;
+                sel.innerHTML = html;
+            }
 
-            // 搜索把当前选中的人过滤掉了，就一并清空选择
+            if (roster) {
+                roster.innerHTML = list.length
+                    ? list.map(function (st) {
+                        var name = App.Plaza.displayName(st);
+                        var sub = [];
+                        if (App.Plaza.hasNickname(st)) sub.push(st.realName || '未填真实姓名');
+                        if (st.studentNo) sub.push(st.studentNo);
+                        var disabled = !st.verifyKey;
+                        return '<button type="button" class="plaza-login-person' +
+                            (st.id === keep ? ' selected' : '') +
+                            (disabled ? ' disabled' : '') + '" data-login-id="' + esc(st.id) + '"' +
+                            (disabled ? ' disabled' : '') + '>' +
+                            '<span class="plaza-login-avatar" style="' + self.avatarStyle(st) + '">' +
+                                self.avatarInner(st) + '</span>' +
+                            '<span class="plaza-login-person-text"><b>' + esc(name) + '</b>' +
+                                '<small>' + esc(sub.join(' · ') || '点击选择') + '</small></span>' +
+                            (disabled ? '<span class="plaza-login-badge">未发密码</span>' : '') +
+                        '</button>';
+                    }).join('')
+                    : '<div class="plaza-login-empty">没有找到匹配的同学<br><small>换个关键词试试</small></div>';
+            }
+
+            if (this.el.loginCount) {
+                this.el.loginCount.textContent = q
+                    ? '匹配 ' + list.length + ' 人'
+                    : '共 ' + list.length + ' 人';
+            }
+
             if (keep && !list.some(function (s) { return s.id === keep; })) {
-                sel.value = '';
                 this.selectLoginTarget('');
+            } else {
+                this.renderLoginSelected(keep ? App.Plaza.getById(keep) : null);
             }
         },
 
+        renderLoginSelected(st) {
+            var host = this.el.loginSelected;
+            if (!host) return;
+
+            if (!st) {
+                host.innerHTML = '<div class="plaza-login-selected-empty">' +
+                    '<span class="plaza-login-point">?</span>' +
+                    '<div><b>还没有选人</b><small>从左边点名册里找到自己</small></div>' +
+                '</div>';
+                return;
+            }
+
+            var esc = App.Plaza.escape;
+            var name = App.Plaza.displayName(st);
+            var sub = [];
+            if (App.Plaza.hasNickname(st)) sub.push(st.realName || '未填真实姓名');
+            if (st.studentNo) sub.push(st.studentNo);
+
+            host.innerHTML = '<div class="plaza-login-id-card">' +
+                '<span class="plaza-login-avatar big" style="' + this.avatarStyle(st) + '">' +
+                    this.avatarInner(st) + '</span>' +
+                '<div class="plaza-login-id-text"><b>' + esc(name) + '</b>' +
+                    '<small>' + esc(sub.join(' · ') || '已选择') + '</small></div>' +
+                '<button type="button" class="plaza-login-change" data-login-change>换一个</button>' +
+            '</div>';
+        },
+
         selectLoginTarget(id) {
+            var previous = this._loginTarget;
             this._loginTarget = id || null;
 
             var st = id ? App.Plaza.getById(id) : null;
@@ -843,6 +944,21 @@ window.App = window.App || {};
             var submit = this.el.loginSubmit;
 
             if (this.el.loginSelect) this.el.loginSelect.value = id || '';
+
+            if (this.el.loginRoster) {
+                this.el.loginRoster.querySelectorAll('.plaza-login-person').forEach(function (btn) {
+                    btn.classList.toggle('selected', btn.dataset.loginId === id);
+                });
+            }
+
+            if (previous !== (id || null) && this.el.loginPassword) {
+                this.el.loginPassword.value = '';
+                this.el.loginPassword.type = 'password';
+                this._caret = 0;
+                if (this.el.loginTogglePwd) this.el.loginTogglePwd.textContent = '显示';
+            }
+
+            this.renderLoginSelected(st);
 
             if (note) {
                 note.style.display = 'none';
@@ -856,6 +972,7 @@ window.App = window.App || {};
                         ' 还没有初始密码。请联系管理员在「设置 → 名单管理」里发放。';
                 }
                 if (submit) submit.disabled = true;
+                this._caret = 0;
                 return;
             }
 

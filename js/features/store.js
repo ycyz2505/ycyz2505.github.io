@@ -76,7 +76,6 @@ window.App.Store = {
             phraseApiWeights: {},
 
             // 生日祝福
-            birthdayGreetingSwitch: false,
             classBirthYearEarly: 2009,
             classBirthYearLate: 2010
         },

@@ -450,6 +450,7 @@ window.App = window.App || {};
                 birthdayYear: m ? (Number(year) || 0) : 0,
                 birthdayEnabled: st.birthdayFeatureEnabled !== false,
                 birthdayThemeId: st.birthdayThemeId || 'default',
+                birthdayTaskbarGreeting: st.birthdayTaskbarGreeting !== false,
                 birthdayVisible: st.birthdayVisible !== false,
                 signature: st.signature || '',
                 intro: st.intro || '',
@@ -513,6 +514,12 @@ window.App = window.App || {};
                                 '</select>' +
                             '</label>' +
                         '</div>' +
+                        '<label class="space-switch">' +
+                            '<span>在顶部任务栏显示生日短祝福</span>' +
+                            '<input type="checkbox" id="spaceBirthdayTaskbar"' +
+                                (d.birthdayTaskbarGreeting ? ' checked' : '') + '>' +
+                            '<i></i>' +
+                        '</label>' +
                         '<div class="plaza-hint">不启用时，生日当天不会出现在“更多功能”和顶部小祝福里。隐藏生日需要本人先登录并启用一次。</div>' +
                     '</div>' +
                 '</div>'
@@ -837,6 +844,7 @@ window.App = window.App || {};
             if (el.id === 'spaceBirthdayVisible') this.draft.birthdayVisible = el.checked;
             if (el.id === 'spaceBirthdayEnabled') this.draft.birthdayEnabled = el.checked;
             if (el.id === 'spaceBirthdayTheme') this.draft.birthdayThemeId = el.value;
+            if (el.id === 'spaceBirthdayTaskbar') this.draft.birthdayTaskbarGreeting = el.checked;
         },
 
         async toggleBirthday(visible, el) {
@@ -951,6 +959,7 @@ window.App = window.App || {};
             var visibleEl = document.getElementById('spaceBirthdayVisible');
             var enabledEl = document.getElementById('spaceBirthdayEnabled');
             var themeEl = document.getElementById('spaceBirthdayTheme');
+            var taskbarEl = document.getElementById('spaceBirthdayTaskbar');
 
             if (nickEl) d.nickname = nickEl.value;
             if (signEl) d.signature = signEl.value;
@@ -961,6 +970,7 @@ window.App = window.App || {};
             if (visibleEl) d.birthdayVisible = visibleEl.checked;
             if (enabledEl) d.birthdayEnabled = enabledEl.checked;
             if (themeEl) d.birthdayThemeId = themeEl.value;
+            if (taskbarEl) d.birthdayTaskbarGreeting = taskbarEl.checked;
 
             var nickname = d.nickname.trim();
 
@@ -1080,7 +1090,7 @@ window.App = window.App || {};
                 // 生日页开关和主题由寿星本人控制；管理员改资料时不动这两项。
                 if (this.isSelf() && App.Birthday) {
                     var feature = await App.Birthday.setStudentFeature(
-                        st, d.birthdayEnabled, d.birthdayThemeId);
+                        st, d.birthdayEnabled, d.birthdayThemeId, d.birthdayTaskbarGreeting);
                     if (!feature.ok) {
                         App.Plaza.toast(feature.reason === 'nobirthday'
                             ? '启用生日页前，请先填写完整生日'

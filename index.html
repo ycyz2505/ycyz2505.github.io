@@ -189,12 +189,6 @@
                                     </label>
 
                                     <label class="switch">
-                                        <span class="switch-text">显示生日祝福语</span>
-                                        <input type="checkbox" id="birthdayGreetingSwitch">
-                                        <span class="slider"></span>
-                                    </label>
-
-                                    <label class="switch">
                                         <span class="switch-text">自动刷新页面</span>
                                         <input type="checkbox" id="autoRefreshSwitch">
                                         <span class="slider"></span>
@@ -462,6 +456,15 @@
                                     <h4 class="theme-page-title">更多功能</h4>
                                     <p class="theme-page-desc">生日祝福、相册等班级小功能收在这里。</p>
                                 </div>
+
+                                <button type="button" class="settings-entry" id="plazaEntry">
+                                    <span class="settings-entry-icon">🏛</span>
+                                    <span class="settings-entry-info">
+                                        <span class="settings-entry-title">班级广场</span>
+                                        <span class="settings-entry-desc">名片墙、关注、点赞、个人空间和登录</span>
+                                    </span>
+                                    <span class="settings-entry-arrow">›</span>
+                                </button>
 
                                 <button type="button" class="settings-entry" id="birthdayEntry" hidden>
                                     <span class="settings-entry-icon">🎂</span>
@@ -1292,36 +1295,57 @@
         <div class="settings-modal plaza-login-modal" id="plazaLoginModal">
             <div class="settings-content">
                 <div class="settings-header">
-                    <h3>登录广场</h3>
+                    <div class="plaza-login-heading">
+                        <span class="plaza-login-kicker">CLASS ROSTER · 高二（22）班</span>
+                        <h3>登录广场</h3>
+                    </div>
                     <span class="close-btn" id="closePlazaLogin">&times;</span>
                 </div>
 
                 <div class="plaza-login-body">
-                    <div class="plaza-login-label">选择你自己</div>
-                    <div class="plaza-search plaza-login-search">
-                        <span class="plaza-search-icon">🔍</span>
-                        <input type="text" id="plazaLoginSearch"
-                               placeholder="先搜一下（昵称 / 姓名 / 拼音，可选）" autocomplete="off">
-                    </div>
-                    <select class="plaza-input plaza-login-select" id="plazaLoginSelect"></select>
-
-                    <div class="plaza-login-label">密码（数字）</div>
-                    <div class="plaza-login-pwd">
-                        <input type="password" class="plaza-input" id="plazaLoginPassword"
-                               inputmode="numeric" autocomplete="off" placeholder="输入密码">
-                        <div class="plaza-login-hint">
-                            密码有防窥功能：只要输入内容包含你的密码，即可登录。
+                    <section class="plaza-login-roster-panel">
+                        <div class="plaza-login-panel-head">
+                            <span class="plaza-login-step">01</span>
+                            <span class="plaza-login-panel-title">先找到你自己</span>
+                            <span class="plaza-login-count" id="plazaLoginCount"></span>
                         </div>
-                    </div>
+                        <div class="plaza-search plaza-login-search">
+                            <span class="plaza-search-icon">🔍</span>
+                            <input type="text" id="plazaLoginSearch"
+                                   placeholder="搜昵称 / 真实姓名 / 学号 / 拼音" autocomplete="off">
+                        </div>
+                        <div class="plaza-login-roster" id="plazaLoginRoster"></div>
+                        <select class="plaza-login-select-hidden" id="plazaLoginSelect" aria-hidden="true" tabindex="-1"></select>
+                    </section>
 
-                    <div class="plaza-login-note" id="plazaLoginNote" style="display:none;"></div>
+                    <section class="plaza-login-pass-panel">
+                        <div class="plaza-login-selected" id="plazaLoginSelected"></div>
 
-                    <div class="plaza-keypad" id="plazaKeypad"></div>
+                        <div class="plaza-login-pass-block">
+                            <div class="plaza-login-panel-head on-dark">
+                                <span class="plaza-login-step">02</span>
+                                <span class="plaza-login-panel-title">输入你的数字密码</span>
+                            </div>
+                            <div class="plaza-login-pwd-row">
+                                <input type="password" class="plaza-input" id="plazaLoginPassword"
+                                       inputmode="numeric" autocomplete="off" placeholder="输入密码">
+                                <button type="button" class="plaza-login-eye" id="plazaLoginTogglePwd"
+                                        aria-label="显示或隐藏密码">显示</button>
+                            </div>
+                            <div class="plaza-login-hint">
+                                防窥模式：只要输入内容里包含你的密码，就能登录。前面多打几个数字也没关系。
+                            </div>
+                        </div>
 
-                    <div class="plaza-login-actions">
-                        <button type="button" class="plaza-btn" id="plazaLoginCancel">取消</button>
-                        <button type="button" class="plaza-btn primary" id="plazaLoginSubmit">登录</button>
-                    </div>
+                        <div class="plaza-keypad" id="plazaKeypad"></div>
+
+                        <div class="plaza-login-note" id="plazaLoginNote" style="display:none;"></div>
+
+                        <div class="plaza-login-actions">
+                            <button type="button" class="plaza-btn" id="plazaLoginCancel">取消</button>
+                            <button type="button" class="plaza-btn primary" id="plazaLoginSubmit">登录</button>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>

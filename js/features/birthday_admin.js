@@ -82,6 +82,15 @@ window.App = window.App || {};
                         '</div>' +
                     '</section>' +
                     '<section class="bd-admin-section">' +
+                        '<h3>隐藏生日启用</h3>' +
+                        '<p class="bd-admin-hint">所有人生日祝福默认开启。隐藏生日在数据里是密文，需要管理员解密一次，才能生成生日页档案；解密后的日期只用于生日功能，广场仍然不显示。</p>' +
+                        '<div class="bd-admin-tools">' +
+                            '<button type="button" class="primary" data-bd-admin-act="enable-hidden">解密一次并全部启用</button>' +
+                            '<span class="bd-admin-hidden-status" data-bd-hidden-status>' + this.hiddenState().text + '</span>' +
+                        '</div>' +
+                        '<div class="bd-admin-note" data-bd-hidden-note></div>' +
+                    '</section>' +
+                    '<section class="bd-admin-section">' +
                         '<h3>批量设置生日</h3>' +
                         '<p class="bd-admin-hint">生日必须带年份。私密生日只显示为“本人设置”，管理员不能改；批量导入会跳过这些同学。</p>' +
                         '<div class="bd-admin-tools">' +
@@ -146,6 +155,7 @@ window.App = window.App || {};
 
             if (act === 'close') { this.close(); return; }
             if (act === 'save-years') { this.saveYears(); return; }
+            if (act === 'enable-hidden') { this.enableHidden(); return; }
             if (act === 'save-birthdays') { this.saveBirthdays(); return; }
             if (act === 'export-csv') { this.exportCsv(); return; }
             if (act === 'show-csv') {
@@ -191,6 +201,47 @@ window.App = window.App || {};
                         esc(status) + '</span></td>' +
                 '</tr>';
             }).join('');
+        },
+
+        hiddenState() {
+            var students = App.Plaza ? App.Plaza.students(true) : [];
+            var hidden = students.filter(function (st) {
+                return st && !st.archived && st.birthdayVisible === false && st.secret;
+            });
+            var profiles = App.Birthday.syncProfiles();
+            var enabled = hidden.filter(function (st) {
+                return profiles[st.id] && profiles[st.id].enabled;
+            }).length;
+            return {
+                total: hidden.length,
+                enabled: enabled,
+                text: hidden.length
+                    ? '隐藏生日 ' + hidden.length + ' 人 · 已启用 ' + enabled + ' 人'
+                    : '当前没有隐藏生日'
+            };
+        },
+
+        async enableHidden() {
+            if (this._busy) return;
+            var state = this.hiddenState();
+            if (!state.total) {
+                App.Birthday.toast('当前没有隐藏生日');
+                return;
+            }
+            if (!confirm('解密并启用全部隐藏生日？\n解密后的生日/年份会写入生日档案，广场和资料页仍然不显示。')) return;
+
+            this._busy = true;
+            var note = this.el.content.querySelector('[data-bd-hidden-note]');
+            if (note) note.textContent = '正在解密…';
+            var result = await App.Birthday.enableAllHidden();
+            this._busy = false;
+            var message = result.count
+                ? '已启用 ' + result.count + ' 个隐藏生日' +
+                    (result.skipped ? '，' + result.skipped + ' 个因缺少管理员密钥未能解密' : '')
+                : (result.skipped ? '解密失败：' + result.skipped + ' 个隐藏生日缺少管理员密钥' : '没有需要启用的隐藏生日');
+            if (note) note.textContent = message;
+            App.Birthday.toast(message);
+            this.render();
         },
 
         yearOptions() {

@@ -31,7 +31,6 @@ window.App.ModalSettings = {
         setChecked('clickRefreshSwitch', s.clickRefreshSwitch, false);
         setChecked('animationSwitch', s.animationSwitch, true);
         setChecked('themeGradientSwitch', s.themeGradientSwitch, true);
-        setChecked('birthdayGreetingSwitch', s.birthdayGreetingSwitch, false);
         setChecked('autoRefreshSwitch', s.autoRefreshSwitch, false);
 
         const intervalSec = (s.intervalDuration ?? 15000) / 1000;
@@ -140,10 +139,6 @@ window.App.ModalSettings = {
             window.App.ThemeBackground?.update();
         });
 
-        document.getElementById('birthdayGreetingSwitch')?.addEventListener('change', e => {
-            saveSetting('birthdayGreetingSwitch', e.target.checked);
-            window.App.Birthday?.updateGreeting();
-        });
 
         // clickRefresh / autoRefresh 的持久化分别在 golden_phrase.js / auto_refresh.js 中完成
         document.getElementById('clickRefreshSwitch')?.addEventListener('change', e => {

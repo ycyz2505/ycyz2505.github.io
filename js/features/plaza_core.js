@@ -252,7 +252,8 @@ window.App = window.App || {};
                 birthday: '',
                 birthYear: 0,
                 birthdayThemeId: 'default',
-                birthdayFeatureEnabled: src.birthdayVisible !== false,
+                birthdayFeatureEnabled: src.birthdayFeatureEnabled !== false,
+                birthdayTaskbarGreeting: src.birthdayTaskbarGreeting !== false,
                 signature: '',
                 intro: '',
 
@@ -1229,7 +1230,8 @@ window.App = window.App || {};
                 st.birthdayThemeId = String(st.birthdayThemeId || 'default');
                 st.birthdayFeatureEnabled = typeof st.birthdayFeatureEnabled === 'boolean'
                     ? st.birthdayFeatureEnabled
-                    : st.birthdayVisible;
+                    : true;
+                st.birthdayTaskbarGreeting = st.birthdayTaskbarGreeting !== false;
                 st.archived = st.archived === true;
                 st.secretOrphaned = st.secretOrphaned === true;
 

@@ -285,7 +285,7 @@ window.App = window.App || {};
         },
 
         // 个人空间保存开关/主题。隐藏生日开启时需要本人已登录、能解出生日年份。
-        async setStudentFeature(st, enabled, themeId) {
+        async setStudentFeature(st, enabled, themeId, taskbarGreeting) {
             if (!st) return { ok: false, reason: 'notfound' };
 
             var birthday = this.studentBirthday(st);
@@ -304,8 +304,12 @@ window.App = window.App || {};
 
             var prevEnabled = st.birthdayFeatureEnabled;
             var prevTheme = st.birthdayThemeId;
+            var prevTaskbar = st.birthdayTaskbarGreeting;
             st.birthdayFeatureEnabled = !!enabled;
             st.birthdayThemeId = nextTheme;
+            if (typeof taskbarGreeting === 'boolean') {
+                st.birthdayTaskbarGreeting = taskbarGreeting;
+            }
 
             if (enabled && st.birthdayVisible === false) {
                 if (!birthday) {
@@ -316,6 +320,7 @@ window.App = window.App || {};
                 if (!birthday || !year) {
                     st.birthdayFeatureEnabled = prevEnabled;
                     st.birthdayThemeId = prevTheme;
+                    st.birthdayTaskbarGreeting = prevTaskbar;
                     return { ok: false, reason: 'notlogin' };
                 }
 
@@ -337,6 +342,61 @@ window.App = window.App || {};
             this.updateGreeting();
             this.refreshEntry();
             return { ok: true };
+        },
+
+        // 管理员“解密一次”入口：把隐藏生日读成明文档案，并默认启用生日页。
+        // 广场里的生日仍然保持隐藏；明文只写入生日功能自己的 profiles。
+        async enableAllHidden() {
+            if (!App.Plaza || !App.Plaza.adminUnlocked) {
+                return { ok: false, reason: 'noadmin', count: 0, skipped: 0 };
+            }
+
+            await App.Plaza.warmSecrets();
+
+            var profiles = this.profilesData();
+            var count = 0;
+            var skipped = 0;
+            var students = App.Plaza.students(true);
+
+            students.forEach(function (st) {
+                if (!st || st.archived || st.birthdayVisible !== false || !st.secret) return;
+                if (!App.Plaza.canReadBirthday(st)) {
+                    skipped++;
+                    return;
+                }
+
+                var birthday = App.Plaza.birthdayForDisplay(st);
+                var year = App.Plaza.birthYearForDisplay(st) || this.inferYear(birthday);
+                if (!birthday || !year) {
+                    skipped++;
+                    return;
+                }
+
+                st.birthdayFeatureEnabled = true;
+                profiles.profiles[st.id] = {
+                    studentId: st.id,
+                    birthday: birthday,
+                    birthYear: year,
+                    enabled: true,
+                    themeId: st.birthdayThemeId || 'default',
+                    source: 'admin-opt-in',
+                    updatedAt: Date.now()
+                };
+                count++;
+            }, this);
+
+            if (count) {
+                this.saveProfiles(profiles.profiles);
+                App.Plaza.save();
+                this.syncProfiles();
+                this.updateGreeting();
+                this.refreshEntry();
+                this.audit('birthday.enableHidden', '管理员解密并启用 ' + count + ' 个隐藏生日', {
+                    details: { skipped: skipped }
+                });
+            }
+
+            return { ok: true, count: count, skipped: skipped };
         },
 
         // ----------------------------------------------------------
@@ -753,9 +813,10 @@ window.App = window.App || {};
             var el = this.el.greeting;
             if (!el) return;
 
-            var on = this.setting('birthdayGreetingSwitch', false) === true;
-            var events = this.todayEvents();
-            if (!on || !events.length) {
+            var events = this.todayEvents().filter(function (item) {
+                return item.student && item.student.birthdayTaskbarGreeting !== false;
+            });
+            if (!events.length) {
                 el.hidden = true;
                 return;
             }

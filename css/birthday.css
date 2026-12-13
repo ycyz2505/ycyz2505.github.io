@@ -1823,3 +1823,5 @@
 
 /* 全局把 checkbox 隐藏给自定义开关用了；生日弹窗里的普通勾选框要显形 */
 .bd-dialog-check input[type="checkbox"]{position:static;opacity:1;width:16px;height:16px;accent-color:#f2c14e;cursor:pointer;flex:0 0 16px}
+
+.bd-admin-hidden-status{color:rgba(246,241,228,.5);font-size:12px;align-self:center}

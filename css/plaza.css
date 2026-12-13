@@ -341,3 +341,526 @@ select.plaza-login-select:disabled{opacity:.6}
 .space-side{flex-basis:360px}
 .roster-row{grid-template-columns:130px minmax(100px,1fr) 88px minmax(100px,1fr) 150px 190px}
 }
+
+/* ============================================================
+   登录页重做：点名册 + 密码锁
+   ============================================================ */
+
+.plaza-login-modal .settings-content {
+    width: min(1040px, 94vw);
+    height: min(680px, 90vh);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--theme-surface-solid);
+}
+
+.plaza-login-modal .settings-header {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 18px 26px 14px;
+    border-bottom: 1px solid var(--theme-border);
+}
+
+.plaza-login-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.plaza-login-kicker {
+    color: var(--theme-muted);
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    font-size: 10px;
+    letter-spacing: .16em;
+}
+
+.plaza-login-modal .settings-header h3 {
+    margin: 0;
+    font-family: STZhongsong, serif;
+    font-size: 25px;
+    color: var(--theme-dark);
+}
+
+.plaza-login-modal .plaza-login-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(360px, .78fr);
+    gap: 0;
+    overflow: hidden;
+}
+
+/* ---------- 左侧点名册 ---------- */
+
+.plaza-login-roster-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 22px 16px;
+    border-right: 1px solid var(--theme-border);
+    background:
+        repeating-linear-gradient(0deg, transparent 0 43px, rgba(var(--theme-primary-rgb), .045) 43px 44px),
+        var(--theme-surface-soft);
+}
+
+.plaza-login-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 0 0 auto;
+}
+
+.plaza-login-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--theme-primary);
+    color: #fff;
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.plaza-login-panel-title {
+    font-family: STZhongsong, serif;
+    font-size: 17px;
+    color: var(--theme-dark);
+}
+
+.plaza-login-count {
+    margin-left: auto;
+    color: var(--theme-muted);
+    font-family: "Consolas", monospace;
+    font-size: 11px;
+}
+
+.plaza-login-search {
+    flex: 0 0 44px;
+    height: 44px;
+}
+
+.plaza-login-roster {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px;
+    padding: 2px 4px 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--theme-primary-rgb), .35) transparent;
+}
+
+.plaza-login-person {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 7px 8px;
+    border: 1px solid var(--theme-border);
+    border-radius: 9px;
+    background: var(--theme-surface-solid);
+    color: var(--theme-text);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .16s, background .16s, transform .12s;
+}
+
+.plaza-login-person:hover {
+    border-color: rgba(var(--theme-primary-rgb), .55);
+    background: var(--theme-surface-hover);
+    transform: translateY(-1px);
+}
+
+.plaza-login-person.selected {
+    border-color: var(--theme-primary);
+    background: rgba(var(--theme-primary-rgb), .10);
+    box-shadow: inset 3px 0 0 var(--theme-primary);
+}
+
+.plaza-login-person.disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.plaza-login-person.disabled:hover {
+    transform: none;
+    border-color: var(--theme-border);
+    background: var(--theme-surface-solid);
+}
+
+.plaza-login-avatar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 14px;
+    color: #fff;
+}
+
+.plaza-login-avatar.big {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+    border: 2px solid rgba(255, 255, 255, .45);
+}
+
+.plaza-login-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.plaza-login-person-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.plaza-login-person-text b {
+    font-family: STZhongsong, serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plaza-login-person-text small {
+    color: var(--theme-muted);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plaza-login-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(201, 118, 31, .12);
+    color: #a66b26;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.plaza-login-empty {
+    grid-column: 1 / -1;
+    padding: 48px 10px;
+    color: var(--theme-muted);
+    text-align: center;
+    font-family: STZhongsong, serif;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.plaza-login-empty small {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 12px;
+    opacity: .7;
+}
+
+.plaza-login-select-hidden {
+    display: none !important;
+}
+
+/* ---------- 右侧密码锁 ---------- */
+
+.plaza-login-pass-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 18px 22px 16px;
+    overflow-y: auto;
+    color: #f6f1e4;
+    background:
+        radial-gradient(ellipse at 85% 5%, rgba(242, 193, 78, .12), transparent 42%),
+        linear-gradient(160deg, #1a3428, #0e211a 70%);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(246, 241, 228, .25) transparent;
+}
+
+.plaza-login-selected {
+    flex: 0 0 auto;
+}
+
+.plaza-login-selected-empty,
+.plaza-login-id-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 70px;
+    padding: 9px 11px;
+    border: 1px dashed rgba(246, 241, 228, .24);
+    border-radius: 10px;
+    background: rgba(4, 14, 10, .22);
+}
+
+.plaza-login-point {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px dashed rgba(246, 241, 228, .35);
+    color: rgba(246, 241, 228, .55);
+    font-family: STZhongsong, serif;
+    font-size: 23px;
+}
+
+.plaza-login-selected-empty div,
+.plaza-login-id-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.plaza-login-selected-empty b,
+.plaza-login-id-text b {
+    font-family: STZhongsong, serif;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.plaza-login-selected-empty small,
+.plaza-login-id-text small {
+    color: rgba(246, 241, 228, .48);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plaza-login-id-card {
+    border-style: solid;
+    border-color: rgba(242, 193, 78, .45);
+    background:
+        linear-gradient(135deg, rgba(242, 193, 78, .12), transparent 54%),
+        rgba(4, 14, 10, .24);
+}
+
+.plaza-login-change {
+    margin-left: auto;
+    border: 1px solid rgba(246, 241, 228, .24);
+    border-radius: 4px;
+    background: transparent;
+    color: rgba(246, 241, 228, .65);
+    padding: 5px 9px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.plaza-login-change:hover {
+    border-color: rgba(242, 193, 78, .55);
+    color: #f2c14e;
+}
+
+.plaza-login-pass-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.plaza-login-panel-head.on-dark .plaza-login-panel-title {
+    color: #f6f1e4;
+    font-size: 15px;
+}
+
+.plaza-login-panel-head.on-dark .plaza-login-step {
+    background: #f2c14e;
+    color: #1a3428;
+}
+
+.plaza-login-pwd-row {
+    display: flex;
+    gap: 7px;
+}
+
+.plaza-login-pwd-row .plaza-input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid rgba(246, 241, 228, .3);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .95);
+    color: #1e2a22;
+    font-size: 20px;
+    letter-spacing: .15em;
+}
+
+.plaza-login-pwd-row .plaza-input:focus {
+    outline: 2px solid rgba(242, 193, 78, .65);
+    outline-offset: 1px;
+}
+
+.plaza-login-eye {
+    flex: 0 0 58px;
+    border: 1px solid rgba(246, 241, 228, .3);
+    border-radius: 6px;
+    background: transparent;
+    color: #f6f1e4;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.plaza-login-eye:hover {
+    border-color: #f2c14e;
+    color: #f2c14e;
+}
+
+.plaza-login-pass-panel .plaza-login-hint {
+    color: rgba(246, 241, 228, .48);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.plaza-login-modal .plaza-keypad {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 0;
+}
+
+.plaza-login-modal .plaza-keypad button {
+    height: 46px;
+    border: 1px solid rgba(246, 241, 228, .18);
+    border-radius: 6px;
+    background: rgba(246, 241, 228, .06);
+    color: #f6f1e4;
+    font-size: 21px;
+}
+
+.plaza-login-modal .plaza-keypad button:hover {
+    border-color: rgba(242, 193, 78, .65);
+    background: rgba(242, 193, 78, .12);
+    color: #f2c14e;
+}
+
+.plaza-login-modal .plaza-keypad button:active {
+    background: #f2c14e;
+    color: #1a3428;
+}
+
+.plaza-login-modal .plaza-keypad button.fn {
+    font-size: 13px;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+.plaza-login-modal .plaza-login-note {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(232, 135, 122, .55);
+    background: rgba(232, 135, 122, .12);
+    color: #f3c1b5;
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.plaza-login-modal .plaza-login-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 2px;
+}
+
+.plaza-login-modal .plaza-login-actions .plaza-btn {
+    flex: 1;
+    height: 42px;
+    border-radius: 6px;
+}
+
+.plaza-login-modal .plaza-login-actions .plaza-btn.primary {
+    border-color: #f2c14e;
+    background: #f2c14e;
+    color: #1a3428;
+    font-weight: 700;
+}
+
+.plaza-login-modal .plaza-login-actions .plaza-btn.primary:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+}
+
+.plaza-login-modal .plaza-login-actions .plaza-btn:not(.primary) {
+    border-color: rgba(246, 241, 228, .25);
+    background: transparent;
+    color: rgba(246, 241, 228, .7);
+}
+
+@media (max-width: 820px) {
+    .plaza-login-modal .settings-content {
+        width: calc(100vw - 16px);
+        height: calc(100vh - 16px);
+        max-width: none;
+        max-height: none;
+        border-radius: 12px;
+    }
+
+    .plaza-login-modal .plaza-login-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(200px, 42%) minmax(0, 1fr);
+        overflow-y: auto;
+    }
+
+    .plaza-login-roster-panel {
+        border-right: 0;
+        border-bottom: 1px solid var(--theme-border);
+        padding: 12px 14px 10px;
+    }
+
+    .plaza-login-roster {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plaza-login-pass-panel {
+        padding: 12px 14px 14px;
+        overflow: visible;
+    }
+
+    .plaza-login-modal .plaza-keypad button {
+        height: 42px;
+    }
+
+    .plaza-login-modal .settings-header {
+        padding: 12px 16px 10px;
+    }
+}
+
+@media (max-width: 420px) {
+    .plaza-login-roster {
+        grid-template-columns: 1fr;
+    }
+    .plaza-login-modal .plaza-login-body {
+        grid-template-rows: minmax(190px, 38%) minmax(0, 1fr);
+    }
+}
