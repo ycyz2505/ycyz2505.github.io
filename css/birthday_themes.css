@@ -711,3 +711,375 @@
         top: 42%;
     }
 }
+
+/* ------------------------------------------------------------
+   二次元 · 夜空放映厅
+   ------------------------------------------------------------ */
+
+.bd-shell.bd-theme-anime {
+    --bd-board: #221336;
+    --bd-board-deep: #0e0920;
+    --bd-chalk: #fff2fb;
+    --bd-chalk-dim: #d8c4e8;
+    --bd-amber: #ffcf6e;
+    --bd-coral: #ff7aa2;
+    --bd-mint: #7bdff2;
+    --bd-blue: #a78bfa;
+    background:
+        linear-gradient(180deg, rgba(24, 14, 42, .82), rgba(12, 8, 28, .92)),
+        radial-gradient(circle at 78% 18%, rgba(255, 122, 162, .24), transparent 34%),
+        url("../images/birthday/themes/anime.webp") center 18% / cover no-repeat;
+}
+
+.bd-theme-anime::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, rgba(255, 242, 251, .22) 1px, transparent 1.4px) 0 0 / 19px 19px,
+        linear-gradient(120deg, transparent 0 48%, rgba(123, 223, 242, .07) 48% 49%, transparent 49% 100%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .8), transparent 72%);
+}
+
+.bd-theme-anime .bd-shell,
+.bd-theme-anime .bd-main,
+.bd-theme-anime .bd-message-board {
+    position: relative;
+    z-index: 1;
+}
+
+.bd-theme-anime .bd-head {
+    padding-left: 16px;
+    border-left: 5px solid var(--bd-coral);
+}
+
+.bd-theme-anime .bd-kicker {
+    color: var(--bd-mint);
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.bd-theme-anime .bd-kicker::before {
+    content: "SCENE 01 / ";
+    color: var(--bd-coral);
+}
+
+.bd-theme-anime .bd-kicker::after {
+    background: repeating-linear-gradient(90deg, rgba(255, 122, 162, .8) 0 4px, transparent 4px 9px);
+}
+
+.bd-theme-anime .bd-name {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: clamp(58px, 5.8vw, 102px);
+    font-weight: 900;
+    letter-spacing: .01em;
+    color: #fff7fd;
+    -webkit-text-stroke: 1px rgba(255, 122, 162, .8);
+    text-shadow:
+        4px 4px 0 rgba(123, 223, 242, .28),
+        -3px -3px 0 rgba(255, 122, 162, .26),
+        0 0 32px rgba(255, 122, 162, .18);
+}
+
+.bd-theme-anime .bd-name::after {
+    width: 150px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--bd-coral), var(--bd-mint), transparent);
+    transform: rotate(-1deg);
+}
+
+.bd-theme-anime .bd-meta {
+    color: var(--bd-chalk);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 700;
+}
+
+.bd-theme-anime .bd-meta span {
+    color: var(--bd-mint);
+    font-size: 11px;
+    letter-spacing: .16em;
+}
+
+.bd-theme-anime .bd-cake-stage {
+    z-index: 1;
+}
+
+.bd-theme-anime .bd-cake-stage::before {
+    content: "★";
+    position: absolute;
+    left: 8%;
+    top: 10%;
+    color: var(--bd-amber);
+    font-size: 30px;
+    text-shadow: 0 0 20px rgba(255, 207, 110, .7);
+    transform: rotate(-14deg);
+    animation: bd-anime-spark 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes bd-anime-spark {
+    from { opacity: .45; transform: rotate(-14deg) scale(.9); }
+    to { opacity: 1; transform: rotate(-6deg) scale(1.1); }
+}
+
+.bd-theme-anime .bd-polaroid {
+    transform: rotate(-2.6deg);
+    padding: 12px 12px 42px;
+    background: #fff7fd;
+    border: 3px solid #221336;
+    box-shadow: 9px 9px 0 var(--bd-coral), 15px 15px 0 rgba(123, 223, 242, .55);
+}
+
+.bd-theme-anime .bd-polaroid::after {
+    content: "夜空放映厅 · 第 22 话";
+    color: #5e3d70;
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 14px;
+}
+
+.bd-theme-anime .bd-polaroid::before {
+    content: "★";
+    position: absolute;
+    top: -18px;
+    right: -18px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bd-amber);
+    color: #221336;
+    border: 3px solid #221336;
+    border-radius: 50%;
+    font-size: 24px;
+    transform: rotate(10deg);
+}
+
+.bd-theme-anime .bd-tape {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .2) 0 7px, transparent 7px 14px),
+        rgba(123, 223, 242, .55);
+}
+
+.bd-theme-anime .bd-cake-shade {
+    background:
+        radial-gradient(ellipse at 50% 12%, rgba(255, 122, 162, .18), transparent 45%),
+        linear-gradient(to top, rgba(20, 10, 38, .34), transparent 42%);
+}
+
+.bd-theme-anime .bd-candle b {
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 38%),
+        linear-gradient(#ff9fba, #e95d8a);
+    color: #fff7fd;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 900;
+}
+
+.bd-theme-anime .bd-flame {
+    background: radial-gradient(circle at 50% 72%, #fffbe0 0 18%, #ffe066 42%, #ff7aa2 78%, rgba(255, 122, 162, 0) 100%);
+    box-shadow: 0 0 18px 6px rgba(255, 122, 162, .4), 0 0 34px 12px rgba(123, 223, 242, .12);
+}
+
+.bd-theme-anime .bd-cake-hint {
+    position: relative;
+    margin-top: 27px;
+    padding: 8px 18px;
+    background: #fff2fb;
+    color: #221336;
+    border: 2px solid #221336;
+    border-radius: 18px;
+    transform: rotate(-1deg);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 700;
+    box-shadow: 5px 5px 0 rgba(255, 122, 162, .5);
+}
+
+.bd-theme-anime .bd-cake-hint::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    background: #fff2fb;
+    border-right: 2px solid #221336;
+    border-bottom: 2px solid #221336;
+    transform: rotate(45deg);
+}
+
+.bd-theme-anime .bd-side {
+    border-left: 3px solid rgba(255, 122, 162, .36);
+}
+
+.bd-theme-anime .bd-player {
+    position: relative;
+    border: 2px solid var(--bd-coral);
+    background: rgba(17, 9, 32, .62);
+    padding: 18px 14px 14px;
+    box-shadow: 7px 7px 0 rgba(123, 223, 242, .28);
+}
+
+.bd-theme-anime .bd-player::before {
+    content: "● REC";
+    position: absolute;
+    top: -11px;
+    left: 12px;
+    padding: 2px 8px;
+    background: var(--bd-coral);
+    color: #fff7fd;
+    font-family: "Consolas", monospace;
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+.bd-theme-anime .bd-player-title {
+    color: var(--bd-mint);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+
+.bd-theme-anime .bd-song-select,
+.bd-theme-anime .bd-lyric-controls select {
+    color: var(--bd-chalk);
+    background: #160d29;
+    border-color: rgba(255, 122, 162, .5);
+}
+
+.bd-theme-anime .bd-play {
+    border-color: var(--bd-mint);
+    background: var(--bd-mint);
+    color: #160d29;
+    box-shadow: 3px 3px 0 rgba(255, 122, 162, .6);
+}
+
+.bd-theme-anime .bd-play:hover {
+    background: var(--bd-coral);
+    border-color: var(--bd-coral);
+    color: #fff7fd;
+}
+
+.bd-theme-anime .bd-time {
+    color: var(--bd-mint);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-anime .bd-lyrics {
+    font-family: "Microsoft YaHei", "STKaiti", serif;
+    font-weight: 700;
+}
+
+.bd-theme-anime .bd-lyric-current {
+    color: #fff7fd;
+    font-size: 30px;
+    text-shadow: 2px 2px 0 var(--bd-coral), -1px -1px 0 var(--bd-mint);
+}
+
+.bd-theme-anime .bd-lyric-next {
+    color: rgba(216, 196, 232, .5);
+}
+
+.bd-theme-anime .bd-lyric-line.active {
+    color: var(--bd-mint);
+    text-shadow: 0 0 14px rgba(123, 223, 242, .5);
+}
+
+.bd-theme-anime .bd-lyric-card.active {
+    border-left-color: var(--bd-coral);
+    background: rgba(255, 122, 162, .1);
+    color: #fff7fd;
+}
+
+.bd-theme-anime .bd-lyric-controls {
+    color: rgba(216, 196, 232, .55);
+}
+
+.bd-theme-anime .bd-action {
+    border: 2px solid var(--bd-coral);
+    background: rgba(255, 122, 162, .08);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 700;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+.bd-theme-anime .bd-action:hover {
+    background: var(--bd-coral);
+    color: #221336;
+}
+
+.bd-theme-anime .bd-section-head {
+    border-bottom: 2px solid rgba(255, 122, 162, .35);
+}
+
+.bd-theme-anime .bd-section-head span {
+    color: var(--bd-chalk);
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 800;
+}
+
+.bd-theme-anime .bd-section-head button {
+    color: var(--bd-mint);
+}
+
+.bd-theme-anime .bd-photo {
+    border-color: #fff7fd;
+    transform: rotate(-2deg);
+}
+
+.bd-theme-anime .bd-photo:nth-child(even) {
+    transform: rotate(2.2deg);
+}
+
+.bd-theme-anime .bd-message {
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, .32), transparent 45%),
+        #fff0fa;
+    color: #32203e;
+    border: 2px solid #221336;
+    transform: rotate(-1.4deg);
+    box-shadow: 5px 5px 0 rgba(123, 223, 242, .55);
+}
+
+.bd-theme-anime .bd-message:nth-child(2n) {
+    background-color: #eafcff;
+    transform: rotate(1.2deg);
+    box-shadow: 5px 5px 0 rgba(255, 122, 162, .55);
+}
+
+.bd-theme-anime .bd-message:nth-child(3n) {
+    transform: rotate(-.4deg);
+}
+
+.bd-theme-anime .bd-message p {
+    font-family: "STKaiti", "KaiTi", serif;
+    font-size: 19px;
+}
+
+.bd-theme-anime .bd-message-meta {
+    color: #6b5078;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+.bd-theme-anime .bd-confirm-card {
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(255, 122, 162, .14), transparent 55%),
+        #221336;
+    border: 3px solid var(--bd-coral);
+    box-shadow: 10px 10px 0 rgba(123, 223, 242, .35);
+}
+
+.bd-theme-anime .bd-confirm-title {
+    color: #fff7fd;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 var(--bd-coral);
+}
+
+@media (max-width: 1180px) {
+    .bd-theme-anime .bd-side {
+        border-left: 0;
+        border-top: 3px solid rgba(255, 122, 162, .34);
+    }
+}

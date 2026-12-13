@@ -28,6 +28,11 @@ window.App = window.App || {};
             id: 'badminton',
             name: '羽毛球 · 羽你同庆',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'anime',
+            name: '二次元 · 夜空放映厅',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
