@@ -63,6 +63,11 @@ window.App = window.App || {};
             id: 'cat',
             name: '猫 · 猫的生日会',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'art',
+            name: '美术 · 画室里的生日',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 
