@@ -48,6 +48,11 @@ window.App = window.App || {};
             id: 'ocean',
             name: '海洋 · 潮汐',
             cake: 'images/birthday/default/cake.jpg'
+        },
+        {
+            id: 'music',
+            name: '音乐 · 黑胶生日会',
+            cake: 'images/birthday/default/cake.jpg'
         }
     ];
 

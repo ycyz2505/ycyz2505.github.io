@@ -2165,3 +2165,367 @@
         border-top: 1px solid rgba(123, 213, 245, .28);
     }
 }
+
+/* ------------------------------------------------------------
+   音乐 · 黑胶生日会
+   ------------------------------------------------------------ */
+
+.bd-shell.bd-theme-music {
+    --bd-board: #17120f;
+    --bd-board-deep: #0b0806;
+    --bd-chalk: #f6efe3;
+    --bd-chalk-dim: #cdbdae;
+    --bd-amber: #f2c14e;
+    --bd-coral: #e07a5f;
+    --bd-mint: #8fd5b6;
+    --bd-blue: #8fb8d8;
+    background:
+        linear-gradient(180deg, rgba(9, 7, 5, .87), rgba(13, 10, 8, .92)),
+        radial-gradient(ellipse at 22% 8%, rgba(242, 193, 78, .16), transparent 36%),
+        url("../images/birthday/themes/music.webp") center / cover no-repeat;
+}
+
+.bd-theme-music::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 9px, rgba(246, 239, 227, .035) 9px 10px),
+        linear-gradient(to top, rgba(0, 0, 0, .32), transparent 38%);
+}
+
+.bd-theme-music .bd-head {
+    position: relative;
+    z-index: 1;
+}
+
+.bd-theme-music .bd-kicker {
+    color: var(--bd-amber);
+    font-family: "Georgia", "STZhongsong", serif;
+    letter-spacing: .14em;
+    font-style: italic;
+}
+
+.bd-theme-music .bd-kicker::before {
+    content: "SIDE A / ";
+    color: var(--bd-mint);
+    font-family: "Consolas", monospace;
+    font-style: normal;
+    font-size: 11px;
+    letter-spacing: .14em;
+}
+
+.bd-theme-music .bd-kicker::after {
+    background: repeating-linear-gradient(90deg, rgba(242, 193, 78, .62) 0 9px, transparent 9px 14px);
+}
+
+.bd-theme-music .bd-name {
+    font-family: "Georgia", "STZhongsong", "STKaiti", serif;
+    font-size: clamp(54px, 5.2vw, 92px);
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: #fbf6ea;
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .28), 0 0 26px rgba(242, 193, 78, .1);
+}
+
+.bd-theme-music .bd-name::after {
+    width: 190px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--bd-amber) 0 3px, transparent 3px 8px);
+    transform: none;
+}
+
+.bd-theme-music .bd-meta {
+    color: var(--bd-chalk);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+}
+
+.bd-theme-music .bd-meta span {
+    color: var(--bd-mint);
+    font-family: "Consolas", monospace;
+    font-size: 10px;
+    font-style: normal;
+    letter-spacing: .12em;
+}
+
+.bd-theme-music .bd-cake-stage {
+    z-index: 1;
+}
+
+.bd-theme-music .bd-cake-stage::before {
+    content: "";
+    position: absolute;
+    width: min(400px, 56%);
+    aspect-ratio: 1;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #0b0806 0 9%, #221a15 9.5% 23%, #0b0806 23.5% 27%, #2b211a 27.5% 28%, #0b0806 28.5% 42%, #2b211a 42.5% 43%, #0b0806 43.5%);
+    box-shadow: 0 0 0 1px rgba(242, 193, 78, .13), 0 0 45px rgba(0, 0, 0, .5) inset;
+    opacity: .75;
+    pointer-events: none;
+}
+
+.bd-theme-music .bd-cake-stage::after {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 6%;
+    height: 34px;
+    background:
+        repeating-linear-gradient(90deg, rgba(242, 193, 78, .55) 0 3px, transparent 3px 11px);
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, .8), transparent);
+    opacity: .28;
+    pointer-events: none;
+}
+
+.bd-theme-music .bd-polaroid {
+    transform: rotate(-2deg);
+    padding: 13px 13px 44px;
+    background: #f4ecdc;
+    border: 1px solid rgba(23, 18, 15, .2);
+    box-shadow: 12px 14px 0 rgba(0, 0, 0, .26), 0 0 32px rgba(242, 193, 78, .08);
+}
+
+.bd-theme-music .bd-polaroid::after {
+    content: "SIDE A · 高二（22）班生日现场";
+    color: #645646;
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+    letter-spacing: .05em;
+}
+
+.bd-theme-music .bd-polaroid::before {
+    content: "♫";
+    position: absolute;
+    top: -18px;
+    right: -16px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bd-amber);
+    color: #17120f;
+    border: 2px solid #17120f;
+    border-radius: 50%;
+    font-family: "Georgia", serif;
+    font-size: 26px;
+    transform: rotate(9deg);
+    box-shadow: 3px 4px 0 rgba(0, 0, 0, .22);
+}
+
+.bd-theme-music .bd-tape {
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 8px, transparent 8px 16px),
+        rgba(242, 193, 78, .42);
+}
+
+.bd-theme-music .bd-cake-shade {
+    background:
+        radial-gradient(ellipse at 50% 12%, rgba(242, 193, 78, .12), transparent 44%),
+        linear-gradient(to top, rgba(10, 7, 5, .36), transparent 42%);
+}
+
+.bd-theme-music .bd-candle b {
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 38%),
+        linear-gradient(#f2c14e, #c78e24);
+    color: #17120f;
+    font-family: "Georgia", serif;
+    font-weight: 700;
+}
+
+.bd-theme-music .bd-flame {
+    background: radial-gradient(circle at 50% 72%, #fffbe0 0 18%, #ffe066 42%, #e07a5f 78%, rgba(224, 122, 95, 0) 100%);
+    box-shadow: 0 0 18px 6px rgba(242, 193, 78, .4), 0 0 36px 12px rgba(224, 122, 95, .1);
+}
+
+.bd-theme-music .bd-cake-hint {
+    margin-top: 23px;
+    padding: 4px 14px;
+    background: transparent;
+    color: var(--bd-amber);
+    border: 1px solid rgba(242, 193, 78, .35);
+    border-radius: 0;
+    transform: rotate(-.6deg);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+    letter-spacing: .05em;
+}
+
+.bd-theme-music .bd-side {
+    border-left: 1px solid rgba(242, 193, 78, .25);
+}
+
+.bd-theme-music .bd-player {
+    position: relative;
+    border-top: 2px solid var(--bd-amber);
+    border-bottom: 2px solid var(--bd-amber);
+    background: rgba(11, 8, 6, .55);
+    padding: 18px 14px 14px;
+}
+
+.bd-theme-music .bd-player::before {
+    content: "NOW PLAYING";
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    padding: 1px 7px;
+    background: var(--bd-board);
+    color: var(--bd-amber);
+    font-family: "Consolas", monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+}
+
+.bd-theme-music .bd-player-title {
+    color: var(--bd-amber);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+    font-size: 21px;
+}
+
+.bd-theme-music .bd-song-select,
+.bd-theme-music .bd-lyric-controls select {
+    color: var(--bd-chalk);
+    background: #0e0a07;
+    border-color: rgba(242, 193, 78, .38);
+}
+
+.bd-theme-music .bd-play {
+    border-color: var(--bd-amber);
+    background: var(--bd-amber);
+    color: #17120f;
+}
+
+.bd-theme-music .bd-play:hover {
+    background: var(--bd-mint);
+    border-color: var(--bd-mint);
+}
+
+.bd-theme-music .bd-time {
+    color: var(--bd-amber);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-music .bd-lyrics {
+    font-family: "Georgia", "STKaiti", "Noto Serif SC", serif;
+    font-style: italic;
+}
+
+.bd-theme-music .bd-lyric-current {
+    color: #fbf6ea;
+    font-size: 28px;
+    text-shadow: 0 0 22px rgba(242, 193, 78, .15);
+}
+
+.bd-theme-music .bd-lyric-next {
+    color: rgba(205, 189, 174, .42);
+}
+
+.bd-theme-music .bd-lyric-line.active {
+    color: var(--bd-amber);
+}
+
+.bd-theme-music .bd-lyric-card.active {
+    border-left-color: var(--bd-amber);
+    background: rgba(242, 193, 78, .07);
+}
+
+.bd-theme-music .bd-lyric-controls {
+    color: rgba(205, 189, 174, .48);
+}
+
+.bd-theme-music .bd-action {
+    border: 1px solid rgba(242, 193, 78, .32);
+    background: rgba(11, 8, 6, .34);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+}
+
+.bd-theme-music .bd-action:hover {
+    border-color: var(--bd-amber);
+    background: rgba(242, 193, 78, .09);
+}
+
+.bd-theme-music .bd-section-head {
+    border-bottom: 1px solid rgba(242, 193, 78, .24);
+}
+
+.bd-theme-music .bd-section-head span {
+    color: var(--bd-chalk);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+    font-size: 19px;
+}
+
+.bd-theme-music .bd-section-head button {
+    color: var(--bd-amber);
+    font-family: "Consolas", monospace;
+}
+
+.bd-theme-music .bd-photo {
+    border-color: #f4ecdc;
+    transform: rotate(-1.4deg);
+}
+
+.bd-theme-music .bd-photo:nth-child(even) {
+    transform: rotate(1.5deg);
+}
+
+.bd-theme-music .bd-message {
+    background:
+        linear-gradient(90deg, transparent 28px, rgba(224, 122, 95, .4) 28px 29px, transparent 29px),
+        repeating-linear-gradient(0deg, #f6efe3 0 26px, #d9cfbf 26px 27px);
+    color: #2d2720;
+    border: 1px solid rgba(23, 18, 15, .14);
+    transform: rotate(-.8deg);
+}
+
+.bd-theme-music .bd-message:nth-child(2n) {
+    transform: rotate(1deg);
+}
+
+.bd-theme-music .bd-message:nth-child(3n) {
+    transform: rotate(-.3deg);
+}
+
+.bd-theme-music .bd-message p {
+    font-family: "Georgia", "STKaiti", serif;
+    font-size: 18px;
+    padding-left: 9px;
+}
+
+.bd-theme-music .bd-message-meta {
+    color: #6e6155;
+    font-family: "Consolas", "Microsoft YaHei", monospace;
+    padding-left: 9px;
+}
+
+.bd-theme-music .bd-confirm-card {
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(242, 193, 78, .12), transparent 55%),
+        #17120f;
+    border: 2px solid var(--bd-amber);
+    box-shadow: 10px 10px 0 rgba(0, 0, 0, .32);
+}
+
+.bd-theme-music .bd-confirm-title {
+    color: var(--bd-amber);
+    font-family: "Georgia", "STKaiti", serif;
+    font-style: italic;
+}
+
+@media (max-width: 1180px) {
+    .bd-theme-music .bd-side {
+        border-left: 0;
+        border-top: 1px solid rgba(242, 193, 78, .25);
+    }
+}
