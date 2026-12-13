@@ -171,6 +171,7 @@ window.App = window.App || {};
 
         close(silent) {
             if (!this._opened) return;
+            if (this._animating) return;
             this._opened = false;
             this._pendingImport = null;
             this._preview = null;
@@ -412,8 +413,25 @@ window.App = window.App || {};
                 }),
                 seats: [],
                 bySlot: {},
-                byName: {}
+                byName: {},
+                podium: null
             };
+
+            // 讲台块在数据里的位置：预览要跟原座位表一样显示成一个块，而不是横条
+            if (podiumIndex >= 0) {
+                var podiumRow = rows[podiumIndex] || [];
+                var podiumCol = -1;
+                podiumRow.forEach(function (cell, col) {
+                    if (podiumCol < 0 && cell && cell.t === 'p') podiumCol = col;
+                });
+
+                if (podiumCol >= 0) {
+                    layout.groups.forEach(function (group) {
+                        if (podiumCol === group.left) layout.podium = { group: group.index, side: 'left', col: podiumCol };
+                        else if (podiumCol === group.right) layout.podium = { group: group.index, side: 'right', col: podiumCol };
+                    });
+                }
+            }
 
             physicalRows.forEach(function (pr) {
                 layout.groups.forEach(function (group) {
@@ -1415,8 +1433,18 @@ window.App = window.App || {};
                 ? new Set((preview.scheme.rules && preview.scheme.rules.frozenRows || []).map(Number))
                 : new Set();
 
-            var currentHtml = this.renderMiniMap(layout, currentMap, changedNames, frozen);
-            var targetHtml = this.renderMiniMap(layout, targetMap, changedNames, frozen);
+            var currentHtml = this.renderRoomMap(layout, currentMap, {
+                changedNames: changedNames,
+                frozenRows: frozen,
+                showNames: true,
+                legend: true
+            });
+            var targetHtml = this.renderRoomMap(layout, targetMap, {
+                changedNames: changedNames,
+                frozenRows: frozen,
+                showNames: true,
+                legend: true
+            });
 
             var details = '';
             if (preview.scheme.type === 'rule' && preview.scheme.rules && preview.scheme.rules.special) {
@@ -1441,7 +1469,7 @@ window.App = window.App || {};
                     '</div>' +
                 '</div>' +
                 (details ? '<div class="seat-swap-form-note" style="margin-bottom:10px">' + esc(details) + '</div>' : '') +
-                '<div class="seat-swap-form-note" style="margin-bottom:10px">预览上方为讲台 / 教室前侧，第 1 排紧挨讲台，向下依次到第 8 排。</div>' +
+                '<div class="seat-swap-form-note" style="margin-bottom:10px">预览按前→后排列：上方为讲台 / 前侧，第 1 排紧挨讲台；左侧为门（1组侧），右侧为窗（4组侧 / 讲台侧）。</div>' +
                 '<div class="seat-swap-preview-cols">' +
                     '<div class="seat-swap-preview-col"><h5>当前座位 <span>' + esc(formatTime(Date.now())) + '</span></h5>' +
                         currentHtml + '</div>' +
@@ -1451,44 +1479,91 @@ window.App = window.App || {};
                 '<div class="seat-swap-form-note">应用前会自动把当前座位表存一份备份；最近保留 ' + MAX_BACKUPS + ' 份。</div>';
         },
 
-        renderMiniMap(layout, slotMap, changedNames, frozenRows) {
-            var html = '<div class="seat-swap-mini">' +
-                '<div class="seat-swap-mini-row head"><span class="seat-swap-mini-row-label"></span>';
-            layout.groups.forEach(function (g) {
-                html += '<span>' + g.index + '组</span>';
+        renderRoomMap(layout, slotMap, options) {
+            options = options || {};
+
+            var groups = layout.groups;
+            var gridStyle = 'grid-template-columns:44px repeat(' + groups.length + ',minmax(0,1fr))';
+            var changedNames = options.changedNames || new Set();
+            var frozenRows = options.frozenRows || new Set();
+            var slotAttrs = !!options.slotAttrs;
+
+            var html = '<div class="seat-swap-room">' +
+                '<div class="seat-swap-room-side left"><span>门</span><small>1组侧</small></div>' +
+                '<div class="seat-swap-room-main">';
+
+            html += '<div class="seat-swap-room-head" style="' + gridStyle + '"><span></span>';
+            groups.forEach(function (group) {
+                html += '<span>' + group.index + '组</span>';
             });
             html += '</div>';
 
-            // 讲台始终画在预览的最上方：预览按“前 → 后”阅读，讲台/第1排在上方。
             if (layout.podiumIndex >= 0) {
-                html += '<div class="seat-swap-mini-row"><span class="seat-swap-mini-row-label">讲台</span>' +
-                    '<div class="seat-swap-mini-group podium" style="grid-column:span 4">讲台 / 前侧（固定）</div></div>';
+                html += '<div class="seat-swap-room-row podium" style="' + gridStyle + '">' +
+                    '<span class="seat-swap-room-row-label">讲台</span>';
+
+                groups.forEach(function (group) {
+                    html += '<div class="seat-swap-room-group">';
+                    ['left', 'right'].forEach(function (side) {
+                        var isPodium = layout.podium &&
+                            layout.podium.group === group.index &&
+                            layout.podium.side === side;
+
+                        html += '<div class="seat-swap-room-seat' +
+                            (isPodium ? ' podium' : ' empty') + '"' +
+                            (slotAttrs && isPodium ? ' data-slot="podium"' : '') + '>' +
+                            (isPodium && options.showNames !== false ? '讲台' : '') +
+                        '</div>';
+                    });
+                    html += '</div>';
+                });
+
+                html += '</div>';
             }
 
             layout.physicalRows.forEach(function (pr) {
-                html += '<div class="seat-swap-mini-row"><span class="seat-swap-mini-row-label">第' + pr.phys + '排</span>';
-                layout.groups.forEach(function (group) {
-                    var names = ['left', 'right'].map(function (side) {
-                        return slotMap[seatKey(pr.phys, group.index, side)] || '';
+                html += '<div class="seat-swap-room-row" style="' + gridStyle + '">' +
+                    '<span class="seat-swap-room-row-label">第' + pr.phys + '排</span>';
+
+                groups.forEach(function (group) {
+                    html += '<div class="seat-swap-room-group">';
+                    ['left', 'right'].forEach(function (side) {
+                        var key = seatKey(pr.phys, group.index, side);
+                        var name = slotMap[key] || '';
+                        var classes = 'seat-swap-room-seat' + (name ? '' : ' empty') +
+                            (name && changedNames.has(name) ? ' changed' : '') +
+                            (frozenRows.has(pr.phys) ? ' frozen' : '');
+                        var text = options.showNames === false ? '' : (name || '·');
+
+                        html += '<div class="' + classes + '"' +
+                            (slotAttrs ? ' data-slot="' + key + '"' : '') + '>' +
+                            esc(text) + '</div>';
                     });
-                    var changed = names.some(function (name) { return name && changedNames.has(name); });
-                    var frozen = frozenRows.has(pr.phys);
-                    html += '<div class="seat-swap-mini-group' +
-                        (changed ? ' changed' : '') + (frozen ? ' frozen' : '') + '">' +
-                        '<span>' + esc(names[0] || '·') + '</span>' +
-                        '<span>' + esc(names[1] || '·') + '</span>' +
-                    '</div>';
+                    html += '</div>';
                 });
+
                 html += '</div>';
             });
 
-            html += '</div>';
+            html += '</div>' +
+                '<div class="seat-swap-room-side right"><span>窗</span><small>' +
+                    groups.length + '组侧</small></div>' +
+            '</div>';
+
+            if (options.legend) {
+                html += '<div class="seat-swap-room-legend">' +
+                    '<span><i class="changed"></i>绿色 = 移动</span>' +
+                    '<span><i class="frozen"></i>虚线 = 冻结排</span>' +
+                    '<span>门 ← · → 窗（讲台侧）</span>' +
+                '</div>';
+            }
+
             return html;
         },
 
-        applyPreview() {
+        async applyPreview() {
             var preview = this._preview;
-            if (!preview) return;
+            if (!preview || this._applying) return;
 
             if (!this.canApply()) {
                 this.toast('本地服务未连接，暂时无法应用换座（请先启动 LocalDataServer）', true);
@@ -1505,6 +1580,15 @@ window.App = window.App || {};
 
             if (!confirm('确认应用「' + (preview.title || '换座方案') + '」？\n应用前会自动备份当前座位表。')) {
                 return;
+            }
+
+            this._applying = true;
+
+            try {
+                await this.animateStudents(preview);
+            } catch (e) {
+                console.warn('[SeatSwap] 换座动画失败，继续应用：', e);
+                this.removeAnimOverlay();
             }
 
             if (preview.persistOnApply) {
@@ -1530,6 +1614,7 @@ window.App = window.App || {};
                 App.ModalSeating.render();
                 App.ModalSeating.scheduleLayout?.();
             } catch (e) {
+                this._applying = false;
                 this.toast('写入座位表失败：' + (e.message || e), true);
                 return;
             }
@@ -1547,8 +1632,127 @@ window.App = window.App || {};
 
             this.syncSeatLabels();
             this.toast('换座方案已应用');
+            this._applying = false;
             var self = this;
             setTimeout(function () { self.close(true); }, 500);
+        },
+
+        prefersReducedMotion() {
+            try {
+                return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
+            }
+        },
+
+        removeAnimOverlay() {
+            var overlay = this.el.layer.querySelector('.seat-swap-anim-overlay');
+            if (overlay) overlay.remove();
+            this._animating = false;
+        },
+
+        async animateStudents(preview) {
+            if (this.prefersReducedMotion() || typeof Element.prototype.animate !== 'function') return;
+
+            var moved = preview.assignments.filter(function (a) {
+                return a.target.row !== a.source.row || a.target.group !== a.source.group ||
+                    a.target.side !== a.source.side;
+            });
+            if (!moved.length) return;
+
+            var layout = preview.layout;
+            var targetMap = this.slotMapFromAssignments(preview.assignments);
+            var frozen = preview.scheme.type === 'rule'
+                ? new Set((preview.scheme.rules && preview.scheme.rules.frozenRows || []).map(Number))
+                : new Set();
+
+            var overlay = document.createElement('div');
+            overlay.className = 'seat-swap-anim-overlay';
+            overlay.innerHTML = '' +
+                '<div class="seat-swap-anim-head">' +
+                    '<h3>正在换座…</h3>' +
+                    '<span>' + moved.length + ' 名学生会移动到新座位</span>' +
+                '</div>' +
+                '<div class="seat-swap-anim-stage" id="seatSwapAnimStage">' +
+                    '<div class="seat-swap-anim-room">' +
+                        this.renderRoomMap(layout, targetMap, {
+                            changedNames: new Set(),
+                            frozenRows: frozen,
+                            showNames: true,
+                            slotAttrs: true
+                        }) +
+                    '</div>' +
+                    '<svg class="seat-swap-anim-svg" id="seatSwapAnimSvg"></svg>' +
+                    '<div class="seat-swap-anim-tokens" id="seatSwapAnimTokens"></div>' +
+                '</div>' +
+                '<div class="seat-swap-anim-foot">姓名牌会从当前座位移动到新座位；动画结束后自动保存。</div>';
+
+            this.el.layer.appendChild(overlay);
+            this._animating = true;
+
+            await new Promise(function (resolve) {
+                requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+            });
+
+            var stage = overlay.querySelector('#seatSwapAnimStage');
+            var tokensLayer = overlay.querySelector('#seatSwapAnimTokens');
+            var svg = overlay.querySelector('#seatSwapAnimSvg');
+            var stageRect = stage.getBoundingClientRect();
+            var animations = [];
+
+            if (svg) {
+                svg.setAttribute('viewBox', '0 0 ' + Math.max(1, stageRect.width) + ' ' + Math.max(1, stageRect.height));
+            }
+
+            moved.forEach(function (assignment, index) {
+                var sourceKey = seatKey(assignment.source.row, assignment.source.group, assignment.source.side);
+                var targetKey = seatKey(assignment.target.row, assignment.target.group, assignment.target.side);
+                var sourceEl = overlay.querySelector('[data-slot="' + sourceKey + '"]');
+                var targetEl = overlay.querySelector('[data-slot="' + targetKey + '"]');
+                if (!sourceEl || !targetEl) return;
+
+                var sourceRect = sourceEl.getBoundingClientRect();
+                var targetRect = targetEl.getBoundingClientRect();
+                if (!sourceRect.width || !targetRect.width) return;
+
+                var token = document.createElement('div');
+                token.className = 'seat-swap-room-seat seat-swap-anim-token flying';
+                token.textContent = assignment.name;
+                token.style.left = (sourceRect.left - stageRect.left) + 'px';
+                token.style.top = (sourceRect.top - stageRect.top) + 'px';
+                token.style.width = sourceRect.width + 'px';
+                token.style.height = sourceRect.height + 'px';
+                tokensLayer.appendChild(token);
+
+                var dx = targetRect.left - sourceRect.left;
+                var dy = targetRect.top - sourceRect.top;
+
+                if (svg) {
+                    var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', String(sourceRect.left - stageRect.left + sourceRect.width / 2));
+                    line.setAttribute('y1', String(sourceRect.top - stageRect.top + sourceRect.height / 2));
+                    line.setAttribute('x2', String(targetRect.left - stageRect.left + targetRect.width / 2));
+                    line.setAttribute('y2', String(targetRect.top - stageRect.top + targetRect.height / 2));
+                    svg.appendChild(line);
+                }
+
+                var animation = token.animate([
+                    { transform: 'translate(0,0)', offset: 0 },
+                    { transform: 'translate(' + (dx * 0.5) + 'px,' + (dy * 0.5 - 26) + 'px)', offset: 0.55 },
+                    { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: 1 }
+                ], {
+                    duration: 850,
+                    delay: Math.min(720, Math.max(0, (assignment.source.row - 1) * 80 + (index % 8) * 12)),
+                    easing: 'cubic-bezier(.25,.8,.35,1)',
+                    fill: 'forwards'
+                });
+
+                animations.push(animation.finished.catch(function () { /* ignore */ }));
+            });
+
+            await Promise.all(animations);
+            await new Promise(function (resolve) { setTimeout(resolve, 160); });
+            this.removeAnimOverlay();
         },
 
         // ----------------------------------------------------------

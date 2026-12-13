@@ -492,3 +492,208 @@
     .seat-swap-form-grid,.seat-swap-form-grid.two{grid-template-columns:1fr}
     .seat-swap-scheme-grid{grid-template-columns:1fr}
 }
+
+/* ============================================================
+   预览：仿座位表的独立座位块 + 门窗标注
+   ============================================================ */
+.seat-swap-room{
+    display:flex;
+    align-items:stretch;
+    gap:6px;
+    min-width:0;
+}
+.seat-swap-room-side{
+    flex:0 0 24px;
+    width:24px;
+    border-radius:7px;
+    border:1px dashed var(--theme-border);
+    background:var(--theme-surface-solid);
+    color:var(--theme-muted);
+    font-family:STZhongsong,serif;
+    font-size:11px;
+    line-height:1.2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    writing-mode:vertical-rl;
+    letter-spacing:1px;
+    user-select:none;
+}
+.seat-swap-room-side.left{color:#a45a16;border-color:rgba(217,128,50,.35)}
+.seat-swap-room-side.right{color:var(--theme-primary-active);border-color:rgba(var(--theme-primary-rgb),.35)}
+.seat-swap-room-side small{font-family:'Microsoft YaHei',sans-serif;font-size:9px;writing-mode:horizontal-tb;letter-spacing:0;opacity:.85}
+.seat-swap-room-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.seat-swap-room-head{
+    display:grid;
+    grid-template-columns:44px repeat(4,minmax(0,1fr));
+    gap:7px;
+    align-items:center;
+    font-size:10px;
+    color:var(--theme-muted);
+    text-align:center;
+}
+.seat-swap-room-row{
+    display:grid;
+    grid-template-columns:44px repeat(4,minmax(0,1fr));
+    gap:7px;
+    align-items:stretch;
+}
+.seat-swap-room-row-label{
+    font-size:10.5px;
+    color:var(--theme-muted);
+    display:flex;
+    align-items:center;
+    white-space:nowrap;
+}
+.seat-swap-room-group{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:3px;
+    min-width:0;
+}
+.seat-swap-room-seat{
+    min-height:27px;
+    padding:2px 4px;
+    border-radius:6px;
+    border:1px solid var(--theme-border);
+    background:var(--theme-surface-solid);
+    color:var(--theme-text);
+    font-family:STZhongsong,serif;
+    font-size:10.5px;
+    line-height:1.25;
+    text-align:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    min-width:0;
+}
+.seat-swap-room-seat.empty{
+    background:var(--theme-surface-soft);
+    color:var(--theme-muted);
+    opacity:.45;
+}
+.seat-swap-room-seat.changed{
+    border-color:rgba(63,163,77,.55);
+    background:rgba(63,163,77,.11);
+    color:#2f7a3b;
+    font-weight:600;
+}
+.seat-swap-room-seat.frozen{
+    border-style:dashed;
+    background:rgba(128,128,128,.07);
+    color:var(--theme-muted);
+}
+.seat-swap-room-seat.podium{
+    border-color:rgba(var(--theme-primary-rgb),.45);
+    background:rgba(var(--theme-primary-rgb),.10);
+    color:var(--theme-primary-active);
+    font-family:STZhongsong,serif;
+    font-weight:600;
+}
+.seat-swap-room-row.podium .seat-swap-room-label{color:var(--theme-primary-active)}
+.seat-swap-room-legend{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:7px;
+    font-size:10.5px;
+    color:var(--theme-muted);
+}
+.seat-swap-room-legend span{display:flex;align-items:center;gap:4px}
+.seat-swap-room-legend i{
+    width:10px;height:10px;border-radius:3px;display:inline-block;
+    border:1px solid var(--theme-border);background:var(--theme-surface-solid);
+}
+.seat-swap-room-legend i.changed{background:rgba(63,163,77,.18);border-color:rgba(63,163,77,.55)}
+.seat-swap-room-legend i.frozen{border-style:dashed;background:rgba(128,128,128,.10)}
+
+/* 确认应用后的换座动画 */
+.seat-swap-anim-overlay{
+    position:absolute;
+    inset:0;
+    z-index:90;
+    display:flex;
+    flex-direction:column;
+    padding:24px 28px;
+    background:var(--theme-bg-start);
+    border-radius:18px;
+    box-shadow:0 18px 60px rgba(0,0,0,.22);
+}
+.seat-swap-anim-head{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--theme-border);
+}
+.seat-swap-anim-head h3{
+    margin:0;
+    font-family:STZhongsong,serif;
+    font-size:22px;
+    color:var(--theme-dark);
+}
+.seat-swap-anim-head span{font-size:12.5px;color:var(--theme-muted)}
+.seat-swap-anim-stage{
+    position:relative;
+    flex:1;
+    min-height:0;
+    margin-top:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.seat-swap-anim-room{
+    width:min(1040px,100%);
+    max-height:100%;
+    overflow:visible;
+}
+.seat-swap-anim-tokens,.seat-swap-anim-svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+.seat-swap-anim-token{
+    position:absolute;
+    min-height:27px;
+    box-sizing:border-box;
+    z-index:2;
+}
+.seat-swap-anim-token.flying{
+    box-shadow:0 6px 18px rgba(0,0,0,.15);
+    border-color:rgba(var(--theme-primary-rgb),.55);
+    color:var(--theme-primary-active);
+    font-weight:600;
+}
+.seat-swap-anim-token.arrived{
+    opacity:.25;
+}
+.seat-swap-anim-foot{
+    flex:0 0 auto;
+    padding-top:10px;
+    font-size:12px;
+    color:var(--theme-muted);
+    text-align:center;
+}
+
+/* 动画层：目标座位做淡底，姓名牌在上方飞过去 */
+.seat-swap-anim-room .seat-swap-room-seat{opacity:.20}
+.seat-swap-anim-room .seat-swap-room-seat.podium{opacity:.55}
+.seat-swap-anim-svg line{
+    stroke:var(--theme-primary);
+    stroke-width:1.2;
+    stroke-dasharray:5 4;
+    stroke-linecap:round;
+    opacity:.42;
+}
+.seat-swap-anim-tokens{z-index:3}
+.seat-swap-anim-token{z-index:4}
