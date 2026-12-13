@@ -433,6 +433,14 @@ window.App = window.App || {};
                 }
             }
 
+            // 预览的排列顺序直接跟展示页的数据行顺序一致：
+            // 讲台在最后一行时，预览里也从第8排往下排到第1排，讲台在底部。
+            layout.displayRows = rows.map(function (_, dataIndex) {
+                if (dataIndex === podiumIndex) return { kind: 'podium', dataIndex: dataIndex };
+                var pr = physicalRows.find(function (item) { return item.dataIndex === dataIndex; });
+                return pr ? { kind: 'row', phys: pr.phys, dataIndex: dataIndex } : null;
+            }).filter(Boolean);
+
             physicalRows.forEach(function (pr) {
                 layout.groups.forEach(function (group) {
                     ['left', 'right'].forEach(function (side) {
@@ -1469,7 +1477,11 @@ window.App = window.App || {};
                     '</div>' +
                 '</div>' +
                 (details ? '<div class="seat-swap-form-note" style="margin-bottom:10px">' + esc(details) + '</div>' : '') +
-                '<div class="seat-swap-form-note" style="margin-bottom:10px">预览按前→后排列：上方为讲台 / 前侧，第 1 排紧挨讲台；左侧为门（1组侧），右侧为窗（4组侧 / 讲台侧）。</div>' +
+                '<div class="seat-swap-form-note" style="margin-bottom:10px">' +
+                    (layout.podiumIndex === layout.rows.length - 1
+                        ? '预览与座位表展示页方向一致：讲台 / 教室前侧在下方，第 1 排紧挨讲台，向上依次到第 8 排。'
+                        : '预览与座位表展示页方向一致：讲台 / 教室前侧在上方，第 1 排紧挨讲台，向下依次到第 8 排。') +
+                    '左侧为门（1组侧），右侧为窗（4组侧 / 讲台侧）。</div>' +
                 '<div class="seat-swap-preview-cols">' +
                     '<div class="seat-swap-preview-col"><h5>当前座位 <span>' + esc(formatTime(Date.now())) + '</span></h5>' +
                         currentHtml + '</div>' +
@@ -1498,41 +1510,47 @@ window.App = window.App || {};
             });
             html += '</div>';
 
-            if (layout.podiumIndex >= 0) {
-                html += '<div class="seat-swap-room-row podium" style="' + gridStyle + '">' +
-                    '<span class="seat-swap-room-row-label">讲台</span>';
+            var displayRows = layout.displayRows || layout.physicalRows.map(function (pr) {
+                return { kind: 'row', phys: pr.phys, dataIndex: pr.dataIndex };
+            });
 
-                groups.forEach(function (group) {
-                    html += '<div class="seat-swap-room-group">';
-                    ['left', 'right'].forEach(function (side) {
-                        var isPodium = layout.podium &&
-                            layout.podium.group === group.index &&
-                            layout.podium.side === side;
+            displayRows.forEach(function (entry) {
+                if (entry.kind === 'podium') {
+                    html += '<div class="seat-swap-room-row podium" style="' + gridStyle + '">' +
+                        '<span class="seat-swap-room-row-label">讲台</span>';
 
-                        html += '<div class="seat-swap-room-seat' +
-                            (isPodium ? ' podium' : ' empty') + '"' +
-                            (slotAttrs && isPodium ? ' data-slot="podium"' : '') + '>' +
-                            (isPodium && options.showNames !== false ? '讲台' : '') +
-                        '</div>';
+                    groups.forEach(function (group) {
+                        html += '<div class="seat-swap-room-group">';
+                        ['left', 'right'].forEach(function (side) {
+                            var isPodium = layout.podium &&
+                                layout.podium.group === group.index &&
+                                layout.podium.side === side;
+
+                            html += '<div class="seat-swap-room-seat' +
+                                (isPodium ? ' podium' : ' empty') + '"' +
+                                (slotAttrs && isPodium ? ' data-slot="podium"' : '') + '>' +
+                                (isPodium && options.showNames !== false ? '讲台' : '') +
+                            '</div>';
+                        });
+                        html += '</div>';
                     });
+
                     html += '</div>';
-                });
+                    return;
+                }
 
-                html += '</div>';
-            }
-
-            layout.physicalRows.forEach(function (pr) {
+                var phys = entry.phys;
                 html += '<div class="seat-swap-room-row" style="' + gridStyle + '">' +
-                    '<span class="seat-swap-room-row-label">第' + pr.phys + '排</span>';
+                    '<span class="seat-swap-room-row-label">第' + phys + '排</span>';
 
                 groups.forEach(function (group) {
                     html += '<div class="seat-swap-room-group">';
                     ['left', 'right'].forEach(function (side) {
-                        var key = seatKey(pr.phys, group.index, side);
+                        var key = seatKey(phys, group.index, side);
                         var name = slotMap[key] || '';
                         var classes = 'seat-swap-room-seat' + (name ? '' : ' empty') +
                             (name && changedNames.has(name) ? ' changed' : '') +
-                            (frozenRows.has(pr.phys) ? ' frozen' : '');
+                            (frozenRows.has(phys) ? ' frozen' : '');
                         var text = options.showNames === false ? '' : (name || '·');
 
                         html += '<div class="' + classes + '"' +
